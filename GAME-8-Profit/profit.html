@@ -18,7 +18,12 @@
   app/services/profit_simulator_service.py), rewritten in JavaScript.
 
   Phase 1: the market engine in the "sim" script (no DOM, so it can be tested in Node) and a Practice page.
-  Phase 4 (this version): Willy's brain at three levels (Easy "Steady Willy", Normal "Shopkeeper Willy", Sharp
+  Phase 5 (this version): look, sound and phones: the street scene while a season plays (streetScene: the two shops
+  with their portraits, shoppers walking in, shelves emptying, SOLD OUT signs, break-ins and burst pipes, takings),
+  Willy's faces and what he says (willySvg, willySays), sounds made in code with WebAudio (SFX: till, door bell,
+  envelope, sold out, alarm, fanfare; a mute switch saved as save.mute), and phone layouts (a compact money strip,
+  the Price Tester as a sheet that slides up).
+  Phase 4: Willy's brain at three levels (Easy "Steady Willy", Normal "Shopkeeper Willy", Sharp
   "Tycoon Willy", brainChoices / brainLeftovers in the sim), chosen on the title screen; grades by return a year.
   Phase 3: the analytics tools: the Price Tester beside each offer (priceTest, with the forecaster
   trainModel retrained every season) and the Analysis tabs Dashboard, Season calendar, Market history, Compare
@@ -48,6 +53,7 @@
   .topnav .brand-logo{ height:38px; width:auto; display:block; }
   .topnav .tagline{ font-weight:600; font-size:1rem; letter-spacing:.15em; word-spacing:.6em; font-style:italic; }
   @media (max-width:576px){ .topnav{ flex-direction:column; gap:.3rem; padding:.5rem 1rem; position:static; } }
+  @media (max-height:500px){ .topnav{ position:static; } }
 
   main{ max-width:1180px; margin:0 auto; padding:1rem 16px 2rem; }
   .head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem 1rem; margin-bottom:.8rem; }
@@ -235,6 +241,38 @@
   .drv .tr i{ position:absolute; top:0; bottom:0; background:var(--brass); border-radius:.3rem; }
   .drv .kn{ width:13rem; flex:none; color:var(--muted); font-size:.78rem; }
   @media (max-width:700px){ .drv{ flex-wrap:wrap; } .drv .nm, .drv .kn{ width:100%; } }
+  /* ---------- Phase 5: the street, Willy's reactions, phones ---------- */
+  canvas.street{ display:block; width:100%; border-radius:.6rem; border:2px solid var(--line); margin:.2rem 0 .5rem; background:#cfe6f5; }
+  .wsay{ display:flex; align-items:center; gap:.6rem; margin:.4rem 0 .7rem; }
+  .wsay .wface{ width:56px; height:61px; }
+  .bubble{ position:relative; background:#fff; border:2px solid var(--willy); border-radius:1rem; padding:.45rem .75rem; font-weight:700; font-size:.92rem; color:var(--ink); }
+  .bubble::before{ content:""; position:absolute; left:-10px; top:50%; margin-top:-7px; border:7px solid transparent; border-right-color:var(--willy); border-left:0; }
+  .ptopen{ display:none; }
+  @media (max-width:700px){
+    /* the money strip: the two stores side by side, the season below */
+    .cap{ display:grid; grid-template-columns:1fr 1fr; gap:.4rem; }
+    .capc{ padding:.35rem .5rem; border-left-width:5px; min-width:0; }
+    .capc.cal{ grid-column:1 / -1; display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap; }
+    .capc .val{ font-size:1.05rem; }
+    .capc .chg{ font-size:.72rem; }
+    .capc .lbl{ font-size:.64rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .whobox{ gap:.4rem; } .whobox canvas{ width:32px !important; height:auto !important; } .whobox .wface{ width:32px; height:35px; }
+    .whobox > div{ min-width:0; }
+    /* the Price Tester slides up as a sheet */
+    .ptopen{ display:block; position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:30; box-shadow:0 .3rem 1rem rgba(0,0,0,.3); }
+    .tester.sheet{ position:fixed; left:0; right:0; bottom:0; z-index:40; margin:0; max-height:86vh; overflow:auto; border-radius:1rem 1rem 0 0;
+                   transform:translateY(105%); transition:transform .25s ease; box-shadow:0 -.4rem 1.2rem rgba(0,0,0,.3); padding-bottom:calc(1rem + env(safe-area-inset-bottom)); }
+    .tester.sheet.open{ transform:none; }
+    .sheetbar{ display:flex; justify-content:space-between; align-items:center; position:sticky; top:-.8rem; background:var(--sage); margin:-.8rem -.9rem .4rem; padding:.5rem .9rem; border-bottom:1px solid #c3d1b8; z-index:1; }
+    .stage:has(.ptopen){ padding-bottom:4.5rem; }
+    .sheetback{ position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:35; }
+    .tester .tbl th:nth-child(2), .tester .tbl td:nth-child(2), .tester .tbl th:nth-child(6), .tester .tbl td:nth-child(6), .tester .tbl th:nth-child(7), .tester .tbl td:nth-child(7), .tester .tbl th:nth-child(9), .tester .tbl td:nth-child(9){ display:none; }
+    .tester .tbl{ font-size:.8rem; } .tester .tbl th, .tester .tbl td{ padding:.25rem .3rem; }
+    .tester .tbl .btn.small{ min-height:32px; padding:.15rem .5rem; font-size:.75rem; }
+  }
+  @media (max-width:420px){ .tester .tbl th:nth-child(5), .tester .tbl td:nth-child(5){ display:none; } }
+  @media (min-width:701px){ .sheetbar .btn, .sheetback{ display:none; } .sheetbar{ display:contents; } }
+  @media (prefers-reduced-motion: reduce){ .tester.sheet{ transition:none; } }
 </style>
 </head>
 <body>
@@ -247,7 +285,7 @@
 <main>
   <div class="head">
     <h1>💰 Profit</h1><span class="pill" id="pill">Game 8</span>
-    <span class="links"><a href="#" id="toTitle" class="hidden">⌂ Title</a><span id="toSep" class="hidden"> · </span><a href="../info/PROFIT-GAME-PLAN.html">Plan</a> · <a href="../index.html">Games Home</a></span>
+    <span class="links"><a href="#" id="mute" role="button" aria-pressed="false">🔊 Sound on</a> · <a href="#" id="toTitle" class="hidden">⌂ Title</a><span id="toSep" class="hidden"> · </span><a href="../info/PROFIT-GAME-PLAN.html">Plan</a> · <a href="../index.html">Games Home</a></span>
   </div>
 
   <!-- ================= TITLE ================= -->
@@ -378,6 +416,7 @@
 
   <section class="card results hidden" id="results" aria-label="Results" aria-live="polite">
     <h2>The season</h2>
+    <canvas class="street" id="pStreet" role="img" aria-label="The street: your shop and Willy's, with shoppers going in"></canvas>
     <div class="days" id="days">Day 0 of 90</div>
     <div class="shelf"><span class="lbl">You</span><span class="bar"><i id="barY"></i></span><span class="n" id="nY"></span></div>
     <div class="shelf w"><span class="lbl">Willy</span><span class="bar"><i id="barW"></i></span><span class="n" id="nW"></span></div>
@@ -1663,7 +1702,18 @@ function makePSIM() {
     }
   }
   // Willy: Golf's Willy (cream cap, brown hair, big smile, red shirt) in a blue shop apron
-  const WILLY_SVG = `<svg viewBox="0 0 120 130" role="img" aria-label="Willy, the shopkeeper across the street"><title>Willy</title>
+  // His face changes with the news: happy (his usual), grin (a great season for him), worried (a bad one), think (deciding)
+  const WILLY_FACE = {
+    happy: { eyes: '<circle cx="48" cy="61" r="3" fill="#3a2414"/><circle cx="70" cy="61" r="3" fill="#3a2414"/>', mouth: '<path d="M46 72 Q 60 88 75 72 Z" fill="#fff" stroke="#7a3b25" stroke-width="2"/>' },
+    grin: { eyes: '<path d="M44 62 Q 48 57 52 62 M66 62 Q 70 57 74 62" fill="none" stroke="#3a2414" stroke-width="2.6" stroke-linecap="round"/>',
+            mouth: '<path d="M43 70 Q 60 94 78 70 Z" fill="#7a2e22" stroke="#7a3b25" stroke-width="2"/><path d="M45 71 L76 71 L74 76 L47 76 Z" fill="#fff"/>' },
+    worried: { eyes: '<circle cx="48" cy="62" r="3" fill="#3a2414"/><circle cx="70" cy="62" r="3" fill="#3a2414"/><path d="M42 54 L53 51 M67 51 L78 54" stroke="#5a3418" stroke-width="2.4" stroke-linecap="round"/>',
+               mouth: '<path d="M49 80 Q 60 72 71 80" fill="none" stroke="#7a3b25" stroke-width="3" stroke-linecap="round"/><path d="M88 56 q 4 7 0 10 q -4 -3 0 -10 Z" fill="#8fd0ff"/>' },
+    think: { eyes: '<circle cx="50" cy="59" r="3" fill="#3a2414"/><circle cx="72" cy="59" r="3" fill="#3a2414"/><path d="M65 51 L77 49" stroke="#5a3418" stroke-width="2.4" stroke-linecap="round"/>',
+             mouth: '<ellipse cx="62" cy="77" rx="4" ry="3.5" fill="#7a2e22"/>' }
+  };
+  const willySvg = mood => { const f = WILLY_FACE[mood] || WILLY_FACE.happy;
+    return `<svg viewBox="0 0 120 130" role="img" aria-label="Willy, the shopkeeper across the street"><title>Willy</title>
     <rect width="120" height="130" rx="10" fill="#3d4a63"/>
     <path d="M18 130 Q 22 96 60 92 Q 98 96 102 130 Z" fill="#b8312f"/>
     <path d="M40 100 L80 100 L84 130 L36 130 Z" fill="#2f5d8a"/><path d="M44 100 L40 92 M76 100 L80 92" stroke="#2f5d8a" stroke-width="3"/>
@@ -1672,9 +1722,206 @@ function makePSIM() {
     <path d="M34 52 q-6 10 2 18" fill="#5a3418"/><path d="M86 52 q6 10 -2 18" fill="#5a3418"/>
     <path d="M31 46 Q 34 18 62 18 Q 90 20 90 46 Z" fill="#efe6d2"/>
     <path d="M30 46 Q 60 38 104 50 Q 100 56 88 54 Q 60 47 32 52 Z" fill="#c9b99a"/>
-    <circle cx="48" cy="61" r="3" fill="#3a2414"/><circle cx="70" cy="61" r="3" fill="#3a2414"/>
-    <circle cx="42" cy="72" r="5" fill="#f19a88" opacity=".7"/><circle cx="78" cy="72" r="5" fill="#f19a88" opacity=".7"/>
-    <path d="M46 72 Q 60 88 75 72 Z" fill="#fff" stroke="#7a3b25" stroke-width="2"/></svg>`;
+    ${f.eyes}<circle cx="42" cy="72" r="5" fill="#f19a88" opacity=".7"/><circle cx="78" cy="72" r="5" fill="#f19a88" opacity=".7"/>${f.mouth}</svg>`; };
+  const WILLY_SVG = willySvg('happy');
+  // What Willy says, from the money: a season's (or the whole game's) change in net worth for him and for you
+  function willySays(mine, yours, end) {
+    const lead = mine - yours, big = Math.max(Math.abs(mine), Math.abs(yours), 1);
+    if (end) return lead > 0 ? ['grin', 'Better luck next time, neighbour! Drop in for a coffee any time.'] : lead < 0 ? ['worried', 'Well played. I\'ll be studying your prices before the next one.'] : ['happy', 'A dead heat! Same again some time?'];
+    if (mine < 0 && yours < 0) return ['worried', 'A tough season on this street for both of us.'];
+    if (lead > 0.5 * big) return ['grin', 'Ha! My tills didn\'t stop ringing this season.'];
+    if (lead > 0) return ['happy', 'A good season for Willy\'s Home Store.'];
+    if (-lead > 0.5 * big) return ['worried', 'Hmm… your shop was the busy one. How did you price that?'];
+    return ['think', 'Close one. I\'ll be watching your prices.'];
+  }
+  const willyBubble = (mine, yours, end) => { const [mood, line] = willySays(mine, yours, end);
+    return `<div class="wsay"><span class="wface">${willySvg(mood)}</span><div class="bubble">${esc(line)}</div></div>`; };
+
+  /* ---------- Sounds, made in code with WebAudio (no files); one mute switch, saved ---------- */
+  let actx = null;
+  function audio() {
+    if (save.mute) return null;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return null; }
+    return actx;
+  }
+  function tone(c, f, t0, dur, type, vol, f2) {
+    const o = c.createOscillator(), gn = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function hiss(c, t0, dur, vol, from, to) {
+    const n = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), gn = c.createGain();
+    s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    gn.gain.setValueAtTime(vol, t0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f); f.connect(gn); gn.connect(c.destination); s.start(t0);
+  }
+  const SFX = {
+    kaching: (c, t) => { hiss(c, t, 0.06, 0.18, 3500, 2200); tone(c, 1568, t + 0.03, 0.45, 'triangle', 0.09); tone(c, 2093, t + 0.1, 0.6, 'triangle', 0.08); tone(c, 3136, t + 0.1, 0.35, 'sine', 0.03); },
+    bell: (c, t) => { tone(c, 1319, t, 0.9, 'sine', 0.13); tone(c, 2638, t, 0.3, 'sine', 0.03); tone(c, 1047, t + 0.3, 1.2, 'sine', 0.13); tone(c, 2094, t + 0.3, 0.3, 'sine', 0.03); },
+    envelope: (c, t) => { hiss(c, t, 0.32, 0.22, 700, 4200); hiss(c, t + 0.34, 0.12, 0.16, 3000, 1400); },
+    soldout: (c, t) => { tone(c, 523, t, 0.12, 'square', 0.035); tone(c, 784, t + 0.11, 0.22, 'square', 0.035); },
+    alarm: (c, t) => { for (let i = 0; i < 3; i++) { tone(c, 880, t + i * 0.24, 0.12, 'square', 0.03); tone(c, 660, t + i * 0.24 + 0.12, 0.12, 'square', 0.03); } },
+    fanfare: (c, t) => { [[523, 0, .18], [659, .14, .18], [784, .28, .18], [1047, .42, .3], [784, .72, .14], [1047, .86, .9]].forEach(([f, d, l]) => { tone(c, f, t + d, l, 'triangle', 0.11); tone(c, f / 2, t + d, l, 'sine', 0.05); }); },
+    sad: (c, t) => { [[392, 0], [370, .32], [349, .64]].forEach(([f, d]) => tone(c, f, t + d, 0.3, 'sawtooth', 0.035)); tone(c, 330, t + 0.96, 1.0, 'sawtooth', 0.035, 290); },
+    click: (c, t) => tone(c, 1200, t, 0.04, 'square', 0.02)
+  };
+  let lastSfx = {};
+  function sfx(name, gap) {   // gap: the shortest time (ms) between two of the same sound
+    const now = performance.now(); if (gap && now - (lastSfx[name] || 0) < gap) return; lastSfx[name] = now;
+    const c = audio(); if (!c) return;
+    try { SFX[name](c, c.currentTime + 0.01); } catch (e) {}
+  }
+  function muteLabel() { const m = $('mute'); if (m) { m.textContent = save.mute ? '🔇 Sound off' : '🔊 Sound on'; m.setAttribute('aria-pressed', save.mute ? 'true' : 'false'); } }
+
+  /* ---------- The street: the two shops, shoppers walking in, shelves emptying, SOLD OUT signs ----------
+     markets: [{ emoji, name, kind, stores: { you, willy } }] with each store's day-by-day result from the sim
+     (daily sales, restocks arriving, theft and damage); draw(day) shows the street on that day of the season. */
+  function streetScene(cvs, markets, season, names) {
+    const c = cvs.getContext('2d'), KS2 = ['you', 'willy'], COL = { you: '#1f6feb', willy: '#b8312f' };
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1;
+    const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(280, cvs.clientWidth || 600); H = Math.round(Math.max(170, Math.min(270, W * 0.4, (window.innerHeight || 800) * 0.45)));
+      cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px'; };
+    size();
+    // portraits for the shop signs: yours from drawFace, Willy's from his SVG
+    const faceY = document.createElement('canvas'); drawFace(faceY, avatarNow(), 40);
+    const faceW = new Image(); faceW.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(willySvg('happy').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+    // how many little shoppers one walker stands for, so a busy season doesn't flood the street
+    const totalUnits = markets.reduce((t, m) => t + KS2.reduce((a, k) => a + (m.stores[k] ? m.stores[k].sold : 0), 0), 0);
+    const scale = Math.max(1, totalUnits / 90);
+    const takings = { you: 0, willy: 0 }, acc = { you: 0, willy: 0 }, door = { you: 0, willy: 0 }, alert = { you: null, willy: null };
+    const seasonTotal = { you: 0, willy: 0 }; for (const m of markets) for (const k of KS2) if (m.stores[k]) seasonTotal[k] += m.stores[k].revenue;
+    const step = { you: Math.max(1, seasonTotal.you / 6), willy: Math.max(1, seasonTotal.willy / 6) }, rung = { you: 0, willy: 0 };
+    const leftNow = (st, day) => { let sold = 0; for (let d = 1; d <= day; d++) sold += st.daily[d];
+      const lost = st.losses.filter(e => e.day <= day).reduce((t, e) => t + e.units, 0), got = st.restocks.filter(o => o.arriveDay <= day).reduce((t, o) => t + o.units, 0);
+      return Math.max(0, st.units + got - sold - lost); };
+    const wasOut = markets.map(() => ({ you: false, willy: false }));
+    let walkers = [], floats = [], last = 0, missAcc = 0, tPrev = 0, dt = 1;
+    const missedPerDay = markets.reduce((t, m) => t + (m.missed || 0), 0) / S.DAYS / scale;
+    const coats = ['#3d6b8a', '#8a3d5a', '#5a8a3d', '#c98a2b', '#6b4a8a', '#2b8a7a', '#8a5a3d', '#444c5c'];
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const shop = k => { const gap = W * 0.08, w = (W - gap * 3) / 2, x = k === 'you' ? gap : gap * 2 + w; return { x, w, doorX: k === 'you' ? x + w * 0.82 : x + w * 0.18 }; };
+    const walker = (k, buy) => { const fromLeft = Math.random() < 0.5;
+      const off = 12 + Math.random() * W * 0.12;
+      return { k, buy, x: fromLeft ? -off : W + off, dir: fromLeft ? 1 : -1, v: (1.4 + Math.random() * 0.9) * Math.max(1, W / 600), coat: pick(coats), hat: Math.random() < 0.3, ph: Math.random() * 6, state: 'to', wait: 0, lane: Math.random() }; };
+    function advance(day) {   // a new day: shoppers, takings, sold-out signs, break-ins
+      for (let d = last + 1; d <= day; d++) {
+        for (const k of KS2) {
+          let n = 0, rev = 0;
+          markets.forEach((m, j) => { const st = m.stores[k]; if (!st) return; n += st.daily[d]; rev += st.daily[d] * st.price;
+            const out = leftNow(st, d) === 0; if (out && !wasOut[j][k]) sfx('soldout', 250); wasOut[j][k] = out;
+            for (const e of st.losses) if (e.day === d && EVENT_ICON[e.type]) { alert[k] = { icon: EVENT_ICON[e.type], life: 90 }; sfx('alarm', 600); } });
+          takings[k] += rev; acc[k] += n / scale;
+          while (acc[k] >= 1 && walkers.length < Math.min(70, W / 8)) { acc[k] -= 1; walkers.push(walker(k, true)); }
+          if (rev > 0 && !floats.some(f => f.k === k && f.life > 25)) floats.push({ k, text: '+' + money(rev), col: '#198754', y: 0, life: 45 });
+          while (takings[k] >= (rung[k] + 1) * step[k]) { rung[k]++; sfx('kaching', 180); }
+        }
+        missAcc += missedPerDay; while (missAcc >= 1 && walkers.length < Math.min(80, W / 7)) { missAcc -= 1; walkers.push(walker(null, false)); }
+        if (Math.random() < 0.15 && walkers.length < Math.min(80, W / 7)) walkers.push(walker(null, false));   // passers-by
+      }
+      last = Math.max(last, day);
+    }
+    function person(x, y, s, coat, hat, ph, parcel, dir) {
+      const bob = still ? 0 : Math.sin(ph) * 1.2 * s;
+      c.fillStyle = '#2b2420'; const lg = still ? 0 : Math.sin(ph) * 3 * s;
+      c.fillRect(x - 3 * s + lg * 0.3, y - 6 * s, 2.4 * s, 6 * s); c.fillRect(x + 0.6 * s - lg * 0.3, y - 6 * s, 2.4 * s, 6 * s);
+      c.fillStyle = coat; c.beginPath(); c.roundRect ? c.roundRect(x - 4.5 * s, y - 17 * s + bob, 9 * s, 12 * s, 3 * s) : c.rect(x - 4.5 * s, y - 17 * s + bob, 9 * s, 12 * s); c.fill();
+      c.fillStyle = '#e8b48a'; c.beginPath(); c.arc(x, y - 20.5 * s + bob, 3.6 * s, 0, 7); c.fill();
+      if (hat) { c.fillStyle = '#4A2E1F'; c.fillRect(x - 4.5 * s, y - 24.5 * s + bob, 9 * s, 2 * s); c.fillRect(x - 3 * s, y - 27 * s + bob, 6 * s, 3 * s); }
+      if (parcel) { c.fillStyle = '#b07d4a'; c.fillRect(x + dir * 4 * s - 3.5 * s, y - 13 * s + bob, 7 * s, 6 * s); c.strokeStyle = '#7a5230'; c.lineWidth = 0.8 * s; c.strokeRect(x + dir * 4 * s - 3.5 * s, y - 13 * s + bob, 7 * s, 6 * s); }
+    }
+    function draw(day) {
+      const tNow = performance.now(); dt = tPrev ? Math.min(4, (tNow - tPrev) / 16.7) : 1; tPrev = tNow;   // movement by time, not by frames
+      advance(day);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const ground = Math.round(H * 0.7), walk = H * 0.13;
+      // sky, by season
+      const sky = { winter: ['#cfdbe6', '#eef3f7'], spring: ['#9fd3f5', '#e3f4ff'], summer: ['#5db8f0', '#cdeeff'], holiday: ['#1d2a52', '#47527e'] }[season] || ['#9fd3f5', '#e3f4ff'];
+      const gr = c.createLinearGradient(0, 0, 0, ground); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, ground);
+      if (season === 'summer') { c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(W * 0.5, H * 0.16, H * 0.08, 0, 7); c.fill(); }
+      if (season === 'holiday') { c.fillStyle = '#fff8'; for (let i = 0; i < 18; i++) { c.beginPath(); c.arc((i * 97) % W, (i * 37) % (ground * 0.5), 1.1, 0, 7); c.fill(); } }
+      // the two shops
+      for (const k of KS2) {
+        const sp = shop(k), top = H * 0.12, fh = ground - top, x = sp.x, w = sp.w;
+        c.fillStyle = k === 'you' ? '#efe3cf' : '#ead9c6'; c.fillRect(x, top, w, fh);
+        c.fillStyle = '#4A2E1F'; c.fillRect(x - 3, top - 4, w + 6, 6);
+        // sign with the shopkeeper's portrait
+        const sh = Math.max(20, fh * 0.2); c.fillStyle = '#4A2E1F'; c.fillRect(x + 4, top + 4, w - 8, sh);
+        const img = k === 'you' ? faceY : faceW, ph = sh - 4, pw = ph * 0.9;
+        try { if (k === 'you' || faceW.complete) c.drawImage(img, x + 6, top + 6, pw, ph); } catch (e) {}
+        c.fillStyle = '#C9A24B'; c.font = `800 ${Math.max(10, Math.min(15, sh * 0.5))}px system-ui,sans-serif`; c.textBaseline = 'middle'; c.textAlign = 'left';
+        let nm = names[k]; while (c.measureText(nm).width > w - pw - 20 && nm.length > 4) nm = nm.slice(0, -2);
+        c.fillText(nm === names[k] ? nm : nm + '…', x + pw + 12, top + 4 + sh / 2);
+        // awning
+        const ay = top + 6 + sh, ah = fh * 0.1, stripes = 8;
+        for (let i = 0; i < stripes; i++) { c.fillStyle = i % 2 ? '#fff' : COL[k]; c.fillRect(x + i * w / stripes, ay, w / stripes + 0.5, ah); }
+        if (season === 'winter') { c.fillStyle = '#fff'; c.fillRect(x, ay - 2, w, 3); }
+        if (season === 'holiday') for (let i = 0; i <= stripes; i++) { c.fillStyle = ['#ff4d4d', '#ffd60a', '#4dff88', '#4db8ff'][(i + Math.floor(day / 3)) % 4]; c.beginPath(); c.arc(x + i * w / stripes, ay + ah + 3, 2.2, 0, 7); c.fill(); }
+        // the window with what's on sale
+        const wy = ay + ah + 8, wh = ground - wy - 6, doorW = Math.max(18, w * 0.16), wx = k === 'you' ? x + 6 : x + doorW + 14, ww = w - doorW - 20;
+        c.fillStyle = '#dff1fb'; c.fillRect(wx, wy, ww, wh); c.strokeStyle = '#4A2E1F'; c.lineWidth = 3; c.strokeRect(wx, wy, ww, wh);
+        const mine = markets.map((m, j) => ({ m, j, st: m.stores[k] })).filter(x2 => x2.st);
+        if (!mine.length) { c.fillStyle = '#6c625a'; c.font = `700 ${Math.max(10, Math.min(14, ww / 9))}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText('Nothing on sale', wx + ww / 2, wy + wh / 2); }
+        const slot = ww / Math.max(1, mine.length), es = Math.max(12, Math.min(30, slot * 0.5, wh * 0.45));
+        mine.forEach(({ m, st }, i) => {
+          const cx = wx + slot * (i + 0.5), left = leftNow(st, day), full = Math.max(st.units, left), frac = left / full;
+          c.globalAlpha = left ? 1 : 0.35; c.font = `${es}px system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m.emoji, cx, wy + wh * 0.42); c.globalAlpha = 1;
+          const bw = Math.min(slot * 0.75, 46), by = wy + wh * 0.78; c.fillStyle = '#fff'; c.fillRect(cx - bw / 2, by, bw, 5); c.fillStyle = COL[k]; c.fillRect(cx - bw / 2, by, bw * frac, 5);
+          if (!left && slot < 44) { c.strokeStyle = '#dc3545'; c.lineWidth = 3; c.lineCap = 'round'; const r = Math.min(slot * 0.32, es * 0.5), yy = wy + wh * 0.42;
+            c.beginPath(); c.moveTo(cx - r, yy - r); c.lineTo(cx + r, yy + r); c.moveTo(cx + r, yy - r); c.lineTo(cx - r, yy + r); c.stroke(); }
+          else if (!left) { const wide = slot >= 62, t = wide ? 'SOLD OUT' : 'OUT'; c.save(); c.translate(cx, wy + wh * 0.42); if (wide) c.rotate(-0.25);
+            c.fillStyle = '#dc3545'; const fs = wide ? Math.max(9, Math.min(12, slot * 0.17)) : 9; c.font = `900 ${fs}px system-ui,sans-serif`;
+            const tw = Math.min(slot - 2, c.measureText(t).width + 6); c.fillRect(-tw / 2, -fs * 0.7, tw, fs * 1.4); c.fillStyle = '#fff'; c.fillText(t, 0, 0.5); c.restore(); }
+        });
+        // the door: open while shoppers go in or out
+        const dx = k === 'you' ? x + w - doorW - 6 : x + 6, dh = Math.min(wh + 4, fh * 0.55);
+        c.fillStyle = door[k] > 0 ? '#2b2420' : '#7a5230'; c.fillRect(dx, ground - dh, doorW, dh);
+        if (door[k] <= 0) { c.fillStyle = '#C9A24B'; c.beginPath(); c.arc(k === 'you' ? dx + 4 : dx + doorW - 4, ground - dh / 2, 1.8, 0, 7); c.fill(); }
+        door[k] = Math.max(0, door[k] - dt);
+        if (alert[k] && alert[k].life > 0) { alert[k].life -= dt; c.font = `${Math.max(16, Math.min(28, w / 8))}px system-ui,"Segoe UI Emoji",sans-serif`; c.textAlign = 'center'; c.fillText(alert[k].icon, x + w / 2, top + fh * 0.5 + Math.sin(alert[k].life / 4) * 3); }
+      }
+      // the middle of the street: a tree or a lamp
+      const mx = W / 2, tr = H * 0.07;
+      c.fillStyle = '#6b4a2b'; c.fillRect(mx - 2, ground - H * 0.2, 4, H * 0.2);
+      if (season === 'winter') { c.fillStyle = '#e9f1f7'; c.beginPath(); c.arc(mx, ground - H * 0.22, tr, 0, 7); c.fill(); }
+      else if (season === 'holiday') { c.fillStyle = '#ffd60a'; c.beginPath(); c.arc(mx, ground - H * 0.22, tr * 0.45, 0, 7); c.fill(); c.fillStyle = '#ffd60a33'; c.beginPath(); c.arc(mx, ground - H * 0.22, tr * 1.2, 0, 7); c.fill(); }
+      else { c.fillStyle = season === 'spring' ? '#f4a7c3' : '#3f9b4f'; c.beginPath(); c.arc(mx, ground - H * 0.22, tr, 0, 7); c.fill(); }
+      // pavement and road
+      c.fillStyle = '#d8d0c4'; c.fillRect(0, ground, W, walk); c.fillStyle = '#bdb4a6'; for (let xx = 0; xx < W; xx += 26) c.fillRect(xx, ground, 1, walk);
+      c.fillStyle = '#56565c'; c.fillRect(0, ground + walk, W, H - ground - walk);
+      c.fillStyle = '#f2f2f2'; for (let xx = (day * 7) % 40 - 40; xx < W; xx += 40) c.fillRect(xx, ground + walk + (H - ground - walk) / 2 - 1, 20, 2);
+      if (season === 'winter') { c.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { const fx = (i * 53 + day * (3 + i % 3)) % W, fy = (i * 29 + day * (4 + i % 4)) % ground; c.fillRect(fx, fy, 2, 2); } }
+      // takings under each shop
+      c.font = `800 ${Math.max(11, Math.min(14, W / 45))}px system-ui,sans-serif`; c.textBaseline = 'middle';
+      const ry = ground + walk + (H - ground - walk) / 2;
+      for (const k of KS2) { const sp = shop(k), t = 'Takings ' + money(takings[k]), tw = c.measureText(t).width + 16;
+        c.fillStyle = COL[k]; c.fillRect(sp.x + sp.w / 2 - tw / 2, ry - 10, tw, 20); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(t, sp.x + sp.w / 2, ry + 0.5); }
+      // shoppers
+      const s = Math.max(0.8, Math.min(1.3, H / 220)), py = ground + walk * 0.78;
+      for (const p of walkers) {
+        if (p.state === 'in') { p.wait -= dt; if (p.wait <= 0) { p.state = 'out'; door[p.k] = 10; p.dir = Math.random() < 0.5 ? 1 : -1; } continue; }
+        p.ph += 0.25 * dt; p.x += p.dir * p.v * (still ? 3 : 1.6) * dt;
+        if (p.state === 'to' && p.k) { const dx = shop(p.k).doorX; if ((p.dir > 0 && p.x >= dx) || (p.dir < 0 && p.x <= dx)) { p.x = dx; p.state = 'in'; p.wait = 12 + Math.floor(Math.random() * 20); door[p.k] = 10; continue; } }
+        person(p.x, py - p.lane * walk * 0.5, s, p.coat, p.hat, p.ph, p.state === 'out' && p.buy, p.dir);
+      }
+      walkers = walkers.filter(p => p.state === 'in' || (p.dir > 0 ? p.x < W + 20 : p.x > -20));
+      // floating "+$" and SOLD OUT
+      for (const f of floats) { f.life -= dt; f.y += 0.7 * dt; const sp = shop(f.k), fy = ground - H * 0.3 - f.y; c.globalAlpha = Math.max(0, Math.min(1, f.life / 20));
+        c.font = `900 ${Math.max(12, Math.min(16, W / 38))}px system-ui,sans-serif`; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(f.text, sp.doorX, fy); c.fillStyle = f.col; c.fillText(f.text, sp.doorX, fy); c.globalAlpha = 1; }
+      floats = floats.filter(f => f.life > 0).slice(-8);
+      // the day, top left
+      c.fillStyle = 'rgba(255,255,255,.85)'; const lbl = 'Day ' + day + ' of ' + S.DAYS; c.font = `800 ${Math.max(11, Math.min(14, W / 45))}px system-ui,sans-serif`; const lw = c.measureText(lbl).width + 14;
+      c.fillRect(6, 4, lw, 20); c.fillStyle = '#4A2E1F'; c.textAlign = 'left'; c.fillText(lbl, 13, 14.5);
+      c.fillStyle = '#C9A24B'; c.fillRect(0, 0, W * day / S.DAYS, 3);
+    }
+    const onResize = () => { size(); draw(last); };
+    window.addEventListener('resize', onResize);
+    return { draw, stop: () => window.removeEventListener('resize', onResize), get walkers() { return walkers.length; } };
+  }
+  const EVENT_ICON = { breakin: '🚨', flood: '💧' };
   const avatarNow = () => AVATARS.find(a => a.id === save.avatar) || AVATARS[0];
   const storeName = () => avatarNow().name + "'s Furniture";
 
@@ -1723,6 +1970,8 @@ function makePSIM() {
   }
   $('tChange').onclick = () => { $('avPick').classList.remove('hidden'); $('tMenu').classList.add('hidden'); avatarGrid(); };
   $('toTitle').onclick = e => { e.preventDefault(); showTitle(); };
+  $('mute').onclick = e => { e.preventDefault(); save.mute = !save.mute; store(); muteLabel(); if (!save.mute) sfx('click'); };
+  muteLabel();
   const LEVEL_HINT = {
     easy: 'Steady Willy marks up about 40% on almost everything he can afford, never restocks and always clears his leftovers. Good for learning.',
     normal: 'Shopkeeper Willy plays the way a careful player uses the Price Tester: he reads your usual price from the reveals, tests a few prices just under it, buys when the numbers say so and clears his leftovers. An even match for a careful player.',
@@ -1826,12 +2075,13 @@ function makePSIM() {
           </div>
           <div class="cashline" id="gCash"></div>
         </section>
-        <section class="card store w willybox"><div class="who"><span>🏪 Willy</span></div><span class="wface mid">${WILLY_SVG}</span>
+        <section class="card store w willybox"><div class="who"><span>🏪 Willy</span></div><span class="wface mid">${willySvg('think')}</span>
           <p class="hint"><b>${S.LEVELS[g.level || 'easy'].willy}</b> has made his choice for this offer. ✉️ It stays sealed until all three offers are decided.</p>
           <p class="hint">${(g.level || 'easy') === 'easy' ? 'He usually marks up about 40% and buys what he can afford.' : (g.level === 'sharp' ? 'He uses the same tools as you, and he has been watching how often you buy and how you price.' : 'He uses the same Price Tester as you, with his guess of your price.')} The reveals so far show his habits: see "Market history" below.</p></section>
       </div>
-      <section class="card tester" aria-label="Price Tester">
-        <div class="who"><span>🧮 Price Tester</span><span class="hint" id="ptVer"></span></div>
+      <button class="btn main ptopen" id="ptOpen" aria-controls="ptSheet">🧮 Price Tester</button><div class="sheetback hidden" id="ptBack"></div>
+      <section class="card tester sheet" id="ptSheet" aria-label="Price Tester">
+        <div class="sheetbar"><div class="who"><span>🧮 Price Tester</span> <span class="hint" id="ptVer"></span></div><button class="btn alt small" id="ptClose" aria-label="Close the Price Tester">✕ Close</button></div>
         <div class="fcline" id="ptFc"></div>
         <div class="mrow">
           <label>Willy's price (your guess)<select id="ptRival"><option value="none">Willy won't stock it</option><option value="m40">A 40% markup (${money(S.roundPrice(o, o.wholesale * 1.4))})</option><option value="m25">A 25% markup (${money(S.roundPrice(o, o.wholesale * 1.25))})</option><option value="retail">Retail (${money(o.retail)})</option><option value="custom">Another price…</option></select></label>
@@ -1871,7 +2121,9 @@ function makePSIM() {
     stage().querySelectorAll('.ptp').forEach((inp, j) => inp.value = pc.prices[j] ? pc.prices[j] / 100 : '');
     $('ptRival').value = pc.rival; $('ptCustom').value = pc.custom; $('ptCustomL').classList.toggle('hidden', pc.rival !== 'custom'); $('ptOut').innerHTML = pc.out;
     $('ptRival').onchange = () => { pc.rival = $('ptRival').value; $('ptCustomL').classList.toggle('hidden', pc.rival !== 'custom'); };
-    const wirePt = () => stage().querySelectorAll('button[data-use]').forEach(b => b.onclick = () => { $('gRange').value = +b.dataset.use / 100; c.accept = true; upd(); });
+    const sheet = open => { $('ptSheet').classList.toggle('open', open); $('ptBack').classList.toggle('hidden', !open); $('ptOpen').classList.toggle('hidden', open); };
+    $('ptOpen').onclick = () => sheet(true); $('ptClose').onclick = () => sheet(false); $('ptBack').onclick = () => sheet(false);
+    const wirePt = () => stage().querySelectorAll('button[data-use]').forEach(b => b.onclick = () => { $('gRange').value = +b.dataset.use / 100; c.accept = true; upd(); sheet(false); });
     wirePt();
     $('ptRun').onclick = () => {
       pc.prices = [...stage().querySelectorAll('.ptp')].map(x => Math.round(+x.value)).filter(v => v > 0).map(v => S.roundPrice(o, v * 100)).filter((v, j, a) => a.indexOf(v) === j);
@@ -1973,6 +2225,7 @@ function makePSIM() {
     h += `</table></div><p class="hint">Your cash after paying for your lots, staff, advertising and upgrades: <b>${money(S.cashAfterOffers(g, 'you'))}</b>. Willy's: <b>${money(S.cashAfterOffers(g, 'willy'))}</b>. Fixed costs of ${money(S.FIXED)} each are due at the end of the season.</p>
       <div class="btns"><button class="btn alt" id="gBack">← Change my choices</button><button class="btn main" id="gOpen">▶ Open the doors</button></div>`;
     stage().innerHTML = h;
+    if (ui.sfxShown !== g.s) { ui.sfxShown = g.s; sfx('envelope'); }
     $('gBack').onclick = () => { ui = { step: 'run', i: 0 }; render(); };
     $('gOpen').onclick = () => { S.playSeason(g); store(); runAnim(); };
   }
@@ -1980,7 +2233,7 @@ function makePSIM() {
   /* ---------- The season plays out ---------- */
   function runAnim() {
     const g = G(), P = g.pending;
-    let h = `<h2 class="sh">🛍️ ${calName(g.s)}: the doors are open</h2><div class="days" id="gDays">Day 0 of 90</div>`;
+    let h = `<h2 class="sh">🛍️ ${calName(g.s)}: the doors are open</h2><canvas class="street" id="gStreet" role="img" aria-label="The street: your shop and Willy's, with shoppers going in"></canvas><div class="days" id="gDays">Day 0 of 90</div>`;
     P.results.forEach((r, j) => {
       h += `<div class="mrow2"><div class="mname">${r.offer.emoji} ${esc(r.offer.name)}${r.kind === 'kept' ? ' <span class="tag">kept</span>' : ''}</div>`;
       for (const k of KS) h += `<div class="shelf${k === 'willy' ? ' w' : ''}"><span class="lbl">${k === 'you' ? 'You' : 'Willy'}</span><span class="bar"><i id="b${j}${k}"></i></span><span class="n" id="n${j}${k}"></span></div>`;
@@ -1988,9 +2241,13 @@ function makePSIM() {
     });
     h += '<div class="btns"><button class="btn alt" id="gSkip">Skip ⏭</button></div>';
     stage().innerHTML = h;
-    const t0 = performance.now(), LEN = FAST ? 300 : 3500;
+    const sc = streetScene($('gStreet'), P.results.map(r => ({ emoji: r.offer.emoji, name: r.offer.name, kind: r.kind, missed: r.missed, stores: r.stores })), g.world.season, { you: storeName(), willy: "Willy's Home Store" });
+    sfx('bell');
+    const t0 = performance.now(), LEN = FAST ? 300 : 7000;
+    const done = () => { sc.stop(); render(); };
     const frame = now => {
       const f = Math.min(1, (now - t0) / LEN), day = Math.round(f * S.DAYS);
+      sc.draw(day);
       $('gDays').textContent = 'Day ' + day + ' of ' + S.DAYS;
       P.results.forEach((r, j) => { for (const k of KS) {
         const st = r.stores[k], bar = $('b' + j + k), n = $('n' + j + k);
@@ -2002,9 +2259,9 @@ function makePSIM() {
         bar.style.width = Math.min(100, 100 * left / st.units) + '%';
         n.textContent = (left ? left + ' left' : 'SOLD OUT') + (sold ? ' · ' + sold + ' sold' : '');
       } });
-      if (f < 1) ganim = requestAnimationFrame(frame); else render();
+      if (f < 1) ganim = requestAnimationFrame(frame); else done();
     };
-    $('gSkip').onclick = () => { cancelAnimationFrame(ganim); render(); };
+    $('gSkip').onclick = () => { cancelAnimationFrame(ganim); done(); };
     ganim = requestAnimationFrame(frame);
   }
 
@@ -2015,6 +2272,7 @@ function makePSIM() {
     const tr = k => P.results.reduce((t, r) => t + (r.stores[k] ? r.stores[k].revenue - r.stores[k].cost : 0), 0) + P.forced[k].reduce((t, f) => t + f.value, 0);
     let h = `<h2 class="sh">📊 ${calName(g.s)}: the season's results</h2>
       <p>Takings minus money spent on stock this season: <b>you ${pm(tr('you'))}</b>, <b>Willy ${pm(tr('willy'))}</b> <span class="hint">(before clearing leftovers, storage and the running costs; open a product to see why)</span>.</p>`;
+    h += willyBubble(tr('willy'), tr('you'));
     h += runSummary(g, P);
     P.results.forEach((r, j) => {
       const cell = k => { const x = r.stores[k]; if (!x) return `<span class="hint">${r.kind === 'kept' ? '–' : 'passed'}</span>`;
@@ -2111,7 +2369,8 @@ function makePSIM() {
     why.push(`You took ${y.accepted} offers and passed on ${y.passed}; Willy took ${w.accepted}.`);
     why.push(`Running the store: you both paid fixed costs (yours ${money(y.fixed)}, Willy's ${money(w.fixed)}). On top, you spent ${money(y.staff + y.ads + y.upgradeCost)} on staff, advertising and upgrades, Willy ${money(w.staff + w.ads + w.upgradeCost)}.`);
     if (y.busy || w.busy) cmp(y.busy, w.busy, (a, b) => a < b, `Walkouts: ${y.busy} shoppers left your store because the staff were busy, ${w.busy} left Willy's.`);
-    stage().innerHTML = `<h2 class="sh">${head}</h2>
+    if (!g.endSound) { g.endSound = true; store(); sfx(E.winner === 'you' ? 'fanfare' : 'sad'); }
+    stage().innerHTML = `<h2 class="sh">${head}</h2>${willyBubble(w.worth, y.worth, true)}
       <div class="final"><div class="fc you"><div class="lbl">${esc(storeName())}</div><div class="val">${money(y.worth)}</div><div>${pctS(y.roi)} (${pctS(y.roiYear)} a year) · ${y.grade.icon} ${y.grade.name}</div></div>
         <div class="fc w"><div class="lbl">Willy's Home Store · ${S.LEVELS[g.level || 'easy'].willy}</div><div class="val">${money(w.worth)}</div><div>${pctS(w.roi)} (${pctS(w.roiYear)} a year) · ${w.grade.icon} ${w.grade.name}</div></div></div>
       <p class="hint">Grades go by return a year: 🥇 Tycoon 15% or more, 🥈 Merchant 6%, 🥉 Shopkeeper above 0, 📉 Back to business school below.</p>
@@ -2214,7 +2473,7 @@ function makePSIM() {
   const handN = () => { const v = $('mShop').value; return v === '' ? undefined : Math.max(0, Math.min(5000, Math.round(+v))); };
   const keyFor = () => 'p' + book.seed + ':' + book.cal + ':' + offerN + ':' + run;
 
-  let anim = 0;
+  let anim = 0, pStreet = null;
   function runSeason() {
     if (busy || isOut('you')) return;
     run++; busy = true; showBook();
@@ -2222,10 +2481,14 @@ function makePSIM() {
     const res = S.runOffer(offer, w, ch, key, n === undefined ? undefined : { n });
     $('results').classList.remove('hidden'); $('after').classList.add('hidden'); $('many').classList.add('hidden');
     $('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    const t0 = performance.now(), LEN = FAST ? 300 : 2600;
+    if (pStreet) pStreet.stop();
+    pStreet = streetScene($('pStreet'), [{ emoji: offer.emoji, name: offer.name, kind: 'new', missed: res.missed, stores: res.stores }], w.season, { you: storeName(), willy: "Willy's Home Store" });
+    sfx('bell');
+    const t0 = performance.now(), LEN = FAST ? 300 : 4500;
     cancelAnimationFrame(anim);
     const frame = now => {
       const f = Math.min(1, (now - t0) / LEN), day = Math.round(f * S.DAYS);
+      pStreet.draw(day);
       $('days').textContent = 'Day ' + day + ' of ' + S.DAYS;
       for (const [k, bar, nn] of [['you', 'barY', 'nY'], ['willy', 'barW', 'nW']]) {
         const st = res.stores[k];
@@ -2645,7 +2908,7 @@ function makePSIM() {
   if (q.has('practice')) { showMode('practice'); showBook(); showStores(); }
   else if (q.has('resume') && save.game && !save.game.over) showGame();
   else showTitle();
-  window.__profit = { S, get offer() { return offer; }, choice, book, get game() { return save.game; }, get ui() { return ui; }, render, store };
+  window.__profit = { S, get offer() { return offer; }, choice, book, get game() { return save.game; }, get ui() { return ui; }, render, store, streetScene };
 })();
 </script>
 </body>

@@ -214,6 +214,18 @@ write-back of kept stock coming in, loss on clearing, storage, running costs); `
 game-only Analysis tab "Profit and loss" (`plPane`) shows you and Willy side by side for seasons the player picks.
 `node pl.test.js ../../profit.html` checks both ways equal the net worth change to the cent (every season and range);
 `node cdp.js plshot.js` checks the tab (its Year 1 Holiday must match the guide's worked example, +$136,259).
+**Phase 5 (look, sound and phones, 29 Nov 2026) is built; waiting for the owner's real-phone test.** In `game-ui`:
+`streetScene` draws the street on a canvas while a season plays (game and Practice): the two shops with their
+portraits (`drawFace`, Willy's SVG), each product in the window with a stock bar and SOLD OUT (a red cross in narrow
+windows), shoppers walking in and out with parcels (one walker per `scale` units sold, at most about one per 8 px of
+width; movement by time, not frames), 🚨 / 💧 for break-ins and burst pipes, takings, and season decorations. Willy
+has faces (`willySvg`: happy, grin, worried, think) and lines (`willySays`) on the report and the final screen.
+Sounds are made with WebAudio (`SFX`, `sfx(name, gap)`: till, door bell, envelope, sold out, alarm, fanfare, sad,
+click), with a mute link saved as `save.mute`. Phones (under 700 px): the money strip is two stores side by side with
+the season below, the Price Tester is a sheet that slides up (`#ptOpen`, `#ptSheet`; Use closes it) with fewer
+columns, and short screens get a shorter street and a top bar that doesn't stick. The owner kept Phase 4 copies,
+`profit-plain-ver.html` and `HOW-TO-PLAY-PROFIT-plain-ver.html`; don't edit or delete them. Browser check:
+`node cdp.js phase5.js` (W, H, DPR, MOBILE, NAME; tried at 1280, 768x1024, 844x390, 390x844 and 360x740).
 
 ## Abandoned: Geography game (22 Nov 2026)
 
