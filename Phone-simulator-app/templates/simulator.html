@@ -74,10 +74,11 @@
 (() => {
   const GAMES = {{ games|tojson }};          // found by app.py: every GAME* folder's pages, then the portal
   // CSS pixel sizes (portrait width x height); bars = height a phone browser's bars usually take (portrait, landscape)
+  // ios: Safari on an iPhone, which has no full screen for pages (document.fullscreenEnabled is false, no requestFullscreen)
   const DEVICES = [
-    { name: 'iPhone SE (375 × 667)',         w: 375, h: 667, bars: [120, 70] },
-    { name: 'iPhone 14 / 15 (390 × 844)',    w: 390, h: 844, bars: [150, 80] },
-    { name: 'iPhone 15 Pro Max (430 × 932)', w: 430, h: 932, bars: [150, 80] },
+    { name: 'iPhone SE (375 × 667)',         w: 375, h: 667, bars: [120, 70], ios: true },
+    { name: 'iPhone 14 / 15 (390 × 844)',    w: 390, h: 844, bars: [150, 80], ios: true },
+    { name: 'iPhone 15 Pro Max (430 × 932)', w: 430, h: 932, bars: [150, 80], ios: true },
     { name: 'Pixel 7 (412 × 915)',           w: 412, h: 915, bars: [110, 60] },
     { name: 'Galaxy S20 (360 × 800)',        w: 360, h: 800, bars: [110, 60] },
     { name: 'Small Android (360 × 640)',     w: 360, h: 640, bars: [100, 56] }
@@ -116,6 +117,13 @@
     const d = w.document;
     if (d.__simFs) return;
     d.__simFs = true;
+    if (DEVICES[$('device').value].ios) {   // iPhone Safari: no full screen API at all, as on the real phone
+      for (const k of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(d, k, { get: () => false, configurable: true });
+      for (const k of ['fullscreenElement', 'webkitFullscreenElement']) Object.defineProperty(d, k, { get: () => null, configurable: true });
+      for (const k of ['requestFullscreen', 'webkitRequestFullscreen']) Object.defineProperty(w.Element.prototype, k, { value: undefined, configurable: true, writable: true });
+      d.exitFullscreen = d.webkitExitFullscreen = undefined;
+      return;
+    }
     let cur = null, copied = false;
     const fire = () => d.dispatchEvent(new w.Event('fullscreenchange'));
     function copyRules() {   // copy every ":fullscreen" rule as a "[data-sim-fs]" rule
@@ -196,6 +204,7 @@
   $('query').addEventListener('change', () => { save(); load(); });
   $('reload').addEventListener('click', load);
   for (const id of ['mode', 'device', 'bars', 'zoom']) $(id).addEventListener('change', () => { save(); layout(); });
+  $('device').addEventListener('change', load);   // an iPhone and an Android differ in full screen, so start the game afresh
   window.addEventListener('resize', layout);
 
   // Full screen for the simulator page itself (the phone re-fits to the bigger window)

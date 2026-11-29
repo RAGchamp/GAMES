@@ -12,6 +12,15 @@ Games written with Claude Code, linked from the portal page `index.html`. Each g
 | Game 5: Billiards | `GAME-5-Billiards/` | `info/BILLIARDS-GAME-PLAN.html`, `info/HOW-BILLIARDS-WORKS.html` |
 | Game 6: Snooker | `GAME-6-Snooker/` | `info/SNOOKER-GAME-PLAN.html`, `info/HOW-SNOOKER-WORKS.html` |
 
+**Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
+false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,
+Javelin, Golf, Billiards, Snooker, both friend pages) falls back to a stand-in: the class `fake-full` pins the game
+(`.stage`, or Car Race's `.game-wrap`) over the whole window (`position:fixed`, z-index 2000, above the sticky top bar)
+and `html.fake-full-on` stops the page scrolling. Chintu and Car Race, whose button sits outside the game, get an
+"✕ Exit full screen" button inside it (`#fakeExit`; in Car Race only on menus, and leaving a race exits too). Where
+the games enter full screen by themselves on phones, they do the same with the stand-in. The Phone Simulator's iPhones
+(`ios: true` in `DEVICES`) have no full screen API, as on the real phone; its Android phones keep the API.
+
 Javelin's tower physics is Matter.js 0.19.0 (MIT), pasted as one long line in the last `<script id="matter">` of
 `javelin.html`; edit the `sim` and `game-ui` scripts above it, not that line. The `sim` script has no DOM code so
 levels can be tested in Node. The demos in `HOW-JAVELIN-WORKS.html` copy the flight constants and formulas from the

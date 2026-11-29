@@ -274,6 +274,21 @@
   /* In full screen there is no page to scroll, so a menu stays inside the game box and scrolls there. */
   .stage:fullscreen .game-wrap.menu{ aspect-ratio:var(--ar); }
   .stage:fullscreen .game-wrap.menu .overlay:not([hidden]){ position:absolute; inset:0; min-height:0; align-items:flex-start; }
+  /* iPhone Safari has no full screen for pages, so there the Full screen button makes the game fill the window instead */
+  .stage.fake-full{ position:fixed; inset:0; z-index:2000; overflow:auto; background:#000; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; box-sizing:border-box;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    --fh:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .stage.fake-full .game-wrap{ width:min(100%, calc((var(--fh) - var(--deck)) * var(--ar))); border:0; border-radius:0; }
+  @media (orientation:landscape){
+    .stage.fake-full .game-wrap{ width:min(100%, calc(var(--fh) * var(--ar))); }
+  }
+  .stage.fake-full .game-wrap.menu{ aspect-ratio:var(--ar); }
+  .stage.fake-full .game-wrap.menu .overlay:not([hidden]){ position:absolute; inset:0; min-height:0; align-items:flex-start; }
+  .fake-exit{ display:none; }
+  .stage.fake-full .fake-exit{ display:block; position:absolute; z-index:20; top:max(8px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    border:0; border-radius:2rem; background:rgba(4,38,77,.85); color:#fff; font:800 .8rem/1.2 inherit; padding:.35rem .8rem; cursor:pointer; }
+  html.fake-full-on, html.fake-full-on body{ overflow:hidden; overscroll-behavior:none; }
 
   /* Phones held sideways (short screens): compact panels, so the results, map and scenes fit the height.
      The stats table becomes two columns, the stars a slim row, and text and buttons are smaller. */
@@ -372,6 +387,7 @@
   </div>
 
   <div class="stage" id="stage">
+    <button type="button" class="fake-exit" id="fakeExit">✕ Exit full screen</button>
     <div class="game-wrap" id="gameWrap">
       <canvas id="game" aria-label="Chintu game"></canvas>
       <div class="banner" id="banner" hidden></div>
@@ -3602,7 +3618,8 @@
     if (DEMO) return;
     if (isPhoneLandscape() && canFull && !(document.fullscreenElement || document.webkitFullscreenElement)) {
       try { const r = (fullEl.requestFullscreen || fullEl.webkitRequestFullscreen).call(fullEl); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignore */ }
-    } else if (isTouch) wrap.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (isPhoneLandscape() && !canFull) { if (!fakeFull) setFakeFull(true); }
+    else if (isTouch) wrap.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function restartStage() { beginStage(sess.practice ? 'P' : sess.stage, true); }
 
@@ -3857,10 +3874,19 @@
   $('restartBtn2').addEventListener('click', () => { if (['play', 'ko', 'pause', 'clear', 'over'].includes(state)) restartStage(); });
 
   const fullEl = stage;
-  const canFull = !!(fullEl.requestFullscreen || fullEl.webkitRequestFullscreen);
-  if (!canFull) $('fullBtn').hidden = true;
+  const canFull = !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (fullEl.requestFullscreen || fullEl.webkitRequestFullscreen));
+  let fakeFull = false;   // no full screen API (iPhone Safari): the game fills the window instead
+  function setFakeFull(on) {
+    fakeFull = on;
+    stage.classList.toggle('fake-full', on);
+    document.documentElement.classList.toggle('fake-full-on', on);
+    if (on) window.scrollTo(0, 0);
+    $('fullBtn').textContent = on ? '⛶ Exit full screen' : '⛶ Full screen';
+  }
+  $('fakeExit').addEventListener('click', e => { e.stopPropagation(); setFakeFull(false); });
   $('fullBtn').addEventListener('click', () => {
-    if (document.fullscreenElement || document.webkitFullscreenElement) exitFull();
+    if (!canFull) setFakeFull(!fakeFull);
+    else if (document.fullscreenElement || document.webkitFullscreenElement) exitFull();
     else (fullEl.requestFullscreen || fullEl.webkitRequestFullscreen).call(fullEl);
   });
   function exitFull() {

@@ -77,6 +77,13 @@
   }
   @media (max-width:700px){ .game-wrap{ --ar:4/3; } }
   .game-wrap:fullscreen{ width:100vw; height:100vh; aspect-ratio:auto; border:0; border-radius:0; }
+  /* iPhone Safari has no full screen for pages, so there the game fills the window instead */
+  .game-wrap.fake-full{ position:fixed; inset:0; z-index:2000; width:100vw; height:100vh; height:100dvh; max-width:none; margin:0;
+    aspect-ratio:auto; border:0; border-radius:0; }
+  .fake-exit{ display:none; }
+  .game-wrap.fake-full.menu .fake-exit{ display:block; position:absolute; z-index:20; top:max(8px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    border:0; border-radius:2rem; background:rgba(4,38,77,.85); color:#fff; font:800 .8rem/1.2 inherit; padding:.35rem .8rem; cursor:pointer; }
+  html.fake-full-on, html.fake-full-on body{ overflow:hidden; overscroll-behavior:none; }
   #game{ display:block; width:100%; height:100%; }
 
   /* HUD */
@@ -234,6 +241,8 @@
     .game-wrap.menu .panel{ max-height:none; overflow:visible; }
     .game-wrap.menu .hud, .game-wrap.menu .standings, .game-wrap.menu .driver{ display:none; }
     .game-wrap.menu:fullscreen{ height:100vh; overflow-y:auto; }
+    .game-wrap.menu.fake-full{ height:100vh; height:100dvh; overflow-y:auto; }
+    .game-wrap.menu.fake-full .overlay{ padding-top:52px; }   /* room for the Exit full screen button */
     /* while a menu is open a finger can scroll it (during a race the game box takes every touch) */
     .game-wrap.menu{ touch-action:pan-y; }
   }
@@ -383,6 +392,7 @@
 
   <div class="game-wrap" id="gameWrap">
     <canvas id="game" aria-label="Car race game"></canvas>
+    <button type="button" class="fake-exit" id="fakeExit">✕ Exit full screen</button>
 
     <div class="hud" aria-live="off">
       <div class="hud-group">
@@ -2854,7 +2864,7 @@
     state = 'countdown'; countdown = 3; accumulator = 0; last = performance.now();
     $('pauseBtn').textContent = '⏸ Pause';
     if (!demo) wrap.scrollIntoView({ behavior:'smooth', block:'start' });
-    if (isTouch && !demo && !document.fullscreenElement) toggleFullscreen(); // phones: race full screen (ignored where not supported)
+    if (isTouch && !demo && !document.fullscreenElement && !fakeFull) toggleFullscreen(); // phones: race full screen (ignored where not supported)
     if (prefs.record && !demo) Recorder.start(true);                     // "Record video" ticked: film this race
     if (driverOn()) showBanner('🧑‍✈️ YOUR DRIVER IS AT THE WHEEL · WATCH THE BOX', 2600);
     else if (isTouch && !demo) showBanner('👆 Hold GAS to go · ◀ ▶ to steer', 2800);
@@ -2865,6 +2875,7 @@
     if (Recorder.auto) Recorder.stop();
     // Leaving a race: drop out of full screen so you are back in the normal browser (address bar, tabs, close button)
     if (document.fullscreenElement){ try { document.exitFullscreen().catch(() => {}); } catch(e){} }
+    if (fakeFull) setFakeFull(false);
     setupRace();
     state = 'title'; countdownShown = 'x'; updateCountdown();
     $('pauseBtn').textContent = '⏸ Pause';
@@ -3068,7 +3079,18 @@
     else if (state === 'results') ResultsMusic.play(); // un-muting on the results screen brings the music back
   }
 
+  const canFull = !!(document.fullscreenEnabled && wrap.requestFullscreen);
+  let fakeFull = false;   // no full screen API (iPhone Safari): the game fills the window instead
+  function setFakeFull(on){
+    fakeFull = on;
+    wrap.classList.toggle('fake-full', on);
+    document.documentElement.classList.toggle('fake-full-on', on);
+    if (on) window.scrollTo(0, 0);
+    $('fullBtn').textContent = on ? '⛶ Exit full screen' : '⛶ Full screen';
+  }
+  $('fakeExit').addEventListener('click', e => { e.stopPropagation(); setFakeFull(false); });
   function toggleFullscreen(){
+    if (!canFull){ setFakeFull(!fakeFull); return; }
     try {
       if (document.fullscreenElement) document.exitFullscreen();
       else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
