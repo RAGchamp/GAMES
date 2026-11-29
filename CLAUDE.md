@@ -11,6 +11,8 @@ Games written with Claude Code, linked from the portal page `index.html`. Each g
 | Game 4: Golf | `GAME-4-Golf/` | `info/GOLF-PLAN.html`, `info/HOW-GOLF-WORKS.html` |
 | Game 5: Billiards | `GAME-5-Billiards/` | `info/BILLIARDS-GAME-PLAN.html`, `info/HOW-BILLIARDS-WORKS.html` |
 | Game 6: Snooker | `GAME-6-Snooker/` | `info/SNOOKER-GAME-PLAN.html`, `info/HOW-SNOOKER-WORKS.html` |
+| Game 7: Play with a Friend | `GAME-7-With-friend/` | `info/PLAY-WITH-A-FRIEND.html`, `info/HOW-PLAY-WITH-A-FRIEND-WORKS.html` |
+| Game 8: Profit | `GAME-8-Profit/` | `info/PROFIT-GAME-PLAN.html`, `info/HOW-PROFIT-WORKS.html` (and the player's guide `GAME-8-Profit/HOW-TO-PLAY-PROFIT.html`) |
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
 false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,
@@ -223,7 +225,7 @@ write-back of kept stock coming in, loss on clearing, storage, running costs); `
 game-only Analysis tab "Profit and loss" (`plPane`) shows you and Willy side by side for seasons the player picks.
 `node pl.test.js ../../profit.html` checks both ways equal the net worth change to the cent (every season and range);
 `node cdp.js plshot.js` checks the tab (its Year 1 Holiday must match the guide's worked example, +$136,259).
-**Phase 5 (look, sound and phones, 29 Nov 2026) is built; waiting for the owner's real-phone test.** In `game-ui`:
+**Phase 5 (look, sound and phones, 29 Nov 2026) is done; the owner tested it on a phone ("looks good").** In `game-ui`:
 `streetScene` draws the street on a canvas while a season plays (game and Practice): the two shops with their
 portraits (`drawFace`, Willy's SVG), each product in the window with a stock bar and SOLD OUT (a red cross in narrow
 windows), shoppers walking in and out with parcels (one walker per `scale` units sold, at most about one per 8 px of
@@ -235,6 +237,12 @@ the season below, the Price Tester is a sheet that slides up (`#ptOpen`, `#ptShe
 columns, and short screens get a shorter street and a top bar that doesn't stick. The owner kept Phase 4 copies,
 `profit-plain-ver.html` and `HOW-TO-PLAY-PROFIT-plain-ver.html`; don't edit or delete them. Browser check:
 `node cdp.js phase5.js` (W, H, DPR, MOBILE, NAME; tried at 1280, 768x1024, 844x390, 390x844 and 360x740).
+**Phase 6 (29 Nov 2026) is done, so all six phases are built:** the portal card (with a "How to play" button; the card
+template in `index.html` shows one for any game with `guide`) and `info/HOW-PROFIT-WORKS.html`. Its demos copy `BUY`,
+`TIERS` and `CLEAR` from the `sim` script, and its `FLIP` (the plan's dining-set example at each market size) and `ERR`
+(the forecaster's typical error by season) are real engine results printed by `P-PAD/tests/explainer-data.js`; rerun
+it and paste the new numbers if the purchase rule, the market or the forecaster change. It also quotes the level test
+results; update them if Willy is retuned. The owner's `-plain-ver` copies are never committed.
 
 ## Abandoned: Geography game (22 Nov 2026)
 

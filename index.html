@@ -225,7 +225,9 @@
     { icon:'🔴', name:'Snooker', url:'GAME-6-Snooker/snooker.html', plan:'info/SNOOKER-GAME-PLAN.html', learn:'info/HOW-SNOOKER-WORKS.html',
       blurb:'15 reds, six colours and the full rules against Marker: red then colour, fouls, free balls and snookers. Break off, build a break, play safe, and switch to a 3D eye view. Easy, Medium or Hard, best of 3 or 5, plus a Snooker school.' },
     { icon:'🤝', name:'Play with a Friend', url:'GAME-7-With-friend/billiards-friend.html', plan:'info/PLAY-WITH-A-FRIEND.html', learn:'info/HOW-PLAY-WITH-A-FRIEND-WORKS.html',
-      blurb:'Billiards against a friend, each on your own computer or phone. Sign in with Google, create a game and send the link; your friend joins and you take turns. Snooker with a friend will come later.' }
+      blurb:'Billiards against a friend, each on your own computer or phone. Sign in with Google, create a game and send the link; your friend joins and you take turns. Snooker with a friend will come later.' },
+    { icon:'💰', name:'Profit', url:'GAME-8-Profit/profit.html', plan:'info/PROFIT-GAME-PLAN.html', learn:'info/HOW-PROFIT-WORKS.html', guide:'GAME-8-Profit/HOW-TO-PLAY-PROFIT.html',
+      blurb:'Run a furniture store against Willy across the street. $1,000,000 each: accept or pass on wholesale offers, set your prices, staff and advertise, and read the market with real analytics tools. The higher return wins.' }
   ];
   $('gamesGrid').innerHTML = GAMES.map(g => {
     const live = !!g.url;
@@ -235,7 +237,8 @@
       '<p class="small text-muted mb-2">' + esc(g.blurb) + '</p>' +
       (live ? '<a class="btn btn-sm btn-play" href="' + g.url + '">▶ Play</a> ' +
               (g.plan ? '<a class="btn btn-sm btn-soft" href="' + g.plan + '">Plan</a> ' : '') +
-              (g.learn ? '<a class="btn btn-sm btn-soft" href="' + g.learn + '">How it works</a>' : '') : '') +
+              (g.learn ? '<a class="btn btn-sm btn-soft" href="' + g.learn + '">How it works</a> ' : '') +
+              (g.guide ? '<a class="btn btn-sm btn-soft mt-1" href="' + g.guide + '">How to play</a>' : '') : '') +
       '</div></div>';
   }).join('');
 

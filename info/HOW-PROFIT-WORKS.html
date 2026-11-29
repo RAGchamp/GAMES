@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Profit Works</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!--
+  How Profit works: the "How it works" page for Game 8 (Phase 6 of the Profit plan). Same layout as HOW-SNOOKER-WORKS.html.
+  It explains how the market makes shoppers and decides who buys, why the cheaper store doesn't always win, how the
+  forecaster learns, where the tools come from (the owner's Sales Analytics app), how Willy thinks, the running costs and
+  the books, the street and sounds, and what Claude Code built, with a dated timeline. The player's step-by-step guide is
+  ../GAME-8-Profit/HOW-TO-PLAY-PROFIT.html.
+  The demos copy numbers from GAME-8-Profit/profit.html (the "sim" script): BUY and TIERS (the purchase rule), CLEAR (40%).
+  FLIP and ERR below are real engine results printed by GAME-8-Profit/P-PAD/tests/explainer-data.js (29 Nov 2026);
+  if the purchase rule, the market or the forecaster change, rerun it and paste the new numbers.
+-->
+<style>
+  :root{
+    --biz-blue:#0d6efd; --biz-blue-dark:#084298; --biz-yellow:#ffc107; --biz-red:#dc3545; --biz-green:#198754;
+    --nav-blue:#04264d; --nav-yellow:#ffd60a; --you:#1f6feb; --willy:#b8312f; --walnut:#4A2E1F; --brass:#C9A24B;
+  }
+  body{ background:#f7f8fa; margin:0; }
+  .topnav{ position:sticky; top:0; z-index:1030; background:var(--nav-blue); color:var(--nav-yellow);
+    padding:.9rem 1.5rem; display:flex; justify-content:space-between; align-items:center; box-shadow:0 .15rem .5rem rgba(0,0,0,.25); }
+  .topnav .brand{ display:inline-flex; align-items:center; text-decoration:none; }
+  .topnav .brand-logo{ height:44px; width:auto; display:block; }
+  .topnav .tagline{ font-weight:600; font-size:1.05rem; color:var(--nav-yellow); letter-spacing:.15em; word-spacing:.6em; font-style:italic; }
+  @media (max-width:576px){ .topnav{ flex-direction:column; text-align:center; gap:.4rem; padding:.75rem 1rem; position:static; } }
+  .step-num{ display:inline-flex; align-items:center; justify-content:center; width:1.9rem; height:1.9rem; border-radius:50%;
+    background:var(--biz-yellow); color:#2b2b2b; font-weight:800; font-size:.95rem; margin-right:.55rem; flex:none; }
+  .step-title{ display:flex; align-items:center; font-weight:700; font-size:1.1rem; margin-bottom:.75rem; }
+  .step-card{ border:2px solid #c9d3e3; border-radius:.6rem; }
+  .ctrl-label{ font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6c757d; margin-bottom:.25rem; display:block; }
+  .about-box{ background:#fde2ec; border:2px solid #f5a3c0; border-radius:.6rem; padding:.9rem 1.1rem; }
+  .about-box h2{ font-size:1.05rem; font-weight:700; color:#8a1f4a; margin-bottom:.4rem; }
+  .about-box p{ font-size:.92rem; color:#3b2a31; }
+  .facts{ display:flex; flex-wrap:wrap; gap:.6rem; }
+  .fact{ flex:1 1 140px; background:#fff; border:2px solid #dde3ec; border-radius:.6rem; padding:.5rem .75rem; }
+  .fact .val{ font-size:1.35rem; font-weight:800; line-height:1.15; color:var(--nav-blue); }
+  .fact .lbl{ font-size:.75rem; color:#5a6475; }
+  pre.code{ background:#0f1b2d; color:#d7e3f4; border-radius:.5rem; padding:.7rem .9rem; font-size:.8rem; margin:0; white-space:pre-wrap; }
+  pre.code .c{ color:#8fa7c7; }
+  table.ref th{ background:#eef3fb; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+  table.ref td, table.ref th{ font-size:.88rem; vertical-align:top; }
+  .demo{ background:#fff; border:2px dashed #9ec5fe; border-radius:.6rem; padding:.75rem .9rem; }
+  .demo h3{ font-size:.95rem; font-weight:800; color:var(--biz-blue-dark); margin:0 0 .4rem; }
+  .demo canvas{ width:100%; display:block; border-radius:.45rem; background:#fbf6ee; }
+  .demo label{ font-size:.8rem; font-weight:700; color:#3b4656; display:flex; justify-content:space-between; margin-top:.4rem; }
+  .demo input[type=range]{ width:100%; }
+  .read{ font-size:.9rem; font-weight:700; }
+  .flow{ display:flex; flex-wrap:wrap; align-items:stretch; gap:.4rem; }
+  .flow .box{ flex:1 1 130px; background:#eef3fb; border:2px solid #c9d3e3; border-radius:.5rem; padding:.45rem .6rem; font-size:.84rem; }
+  .flow .box b{ display:block; color:var(--nav-blue); }
+  .flow .arrow{ align-self:center; font-weight:800; color:#6c757d; }
+  @media (max-width:700px){ .flow .arrow{ display:none; } }
+  .timeline td:first-child{ white-space:nowrap; }
+  .tag{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; color:#fff; background:#6c757d; white-space:nowrap; }
+  .tag.chg{ background:var(--biz-red); }
+  .num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .you{ color:var(--you); font-weight:800; } .willy{ color:var(--willy); font-weight:800; }
+  footer{ background:var(--nav-blue); }
+  footer a{ color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <a class="brand" href="../index.html"><img class="brand-logo" src="../logo.svg" alt="RAG Champ"></a>
+  <div class="tagline">AI Games Portal</div>
+</div>
+
+<main class="container my-4">
+
+  <div class="about-box mb-4">
+    <h2>What is this page and how does AI play a part?</h2>
+    <p class="mb-0">This page explains how <strong>Game 8: Profit</strong> works inside: how the town's shoppers decide where and whether to buy, why the cheaper store doesn't always win, how the forecaster learns, where the tools come from, and how Willy thinks. Claude Code (an AI coding agent) wrote the whole game from a <a href="PROFIT-GAME-PLAN.html">plan</a>, rebuilding the tools of the owner's Sales Analytics app in JavaScript. <strong>Players don't need any AI to play.</strong> The demos below use the game's own purchase rule and real results from its engine. For a step-by-step guide to playing, see <a href="../GAME-8-Profit/HOW-TO-PLAY-PROFIT.html">How to play Profit</a>.</p>
+  </div>
+
+  <h1 class="h3 fw-bold mb-1">💰 How Profit Works</h1>
+  <p class="text-muted mb-3"><a href="../GAME-8-Profit/profit.html">▶ Play Profit</a> · <a href="../GAME-8-Profit/HOW-TO-PLAY-PROFIT.html">📖 How to play</a> · <a href="PROFIT-GAME-PLAN.html">📋 The development plan</a> · <a href="../index.html">🏠 Games Home</a></p>
+
+  <div class="facts mb-4">
+    <div class="fact"><div class="val">1 file</div><div class="lbl"><code>profit.html</code>: HTML, CSS and JavaScript together, no libraries</div></div>
+    <div class="fact"><div class="val">≈ 2,900</div><div class="lbl">lines in 2 scripts: the market engine and the screens</div></div>
+    <div class="fact"><div class="val">$1,000,000</div><div class="lbl">each for you and Willy; the higher net worth wins</div></div>
+    <div class="fact"><div class="val">8 seasons</div><div class="lbl">3 offers a season, in a 2-year game (1 and 3 years in the menu)</div></div>
+    <div class="fact"><div class="val">3</div><div class="lbl">Willys: Steady (Easy), Shopkeeper (Normal) and Tycoon (Sharp)</div></div>
+    <div class="fact"><div class="val">0</div><div class="lbl">image or sound files: faces, the street and sounds are drawn and made in code</div></div>
+  </div>
+
+  <!-- 1. Shoppers and the purchase rule -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">1</span>Where shoppers come from, and who buys</div>
+      <p>Each season, every product on sale draws a number of <b>shoppers</b> who come looking for one. The number is the lot's size times four things a player can read (the product's popularity, shown as its customer rating; the season for that category; the announced economy; and the style's fashion) and a little luck, at most 10% either way:</p>
+<pre class="code mb-3">shoppers = units × popularity × season × economy × fashion × luck   <span class="c">// luck between 0.90 and 1.10</span></pre>
+      <p>Each shopper arrives on a day of the 90-day season, belongs to a loyalty tier (Bronze, Silver or Gold, as in the Sales Analytics app) and has a private "keenness". They go to the <b>cheaper store first</b> and buy if the price is low enough for them. If that store has sold out, they cross the street. The chance to buy is the app's rule: 0.12, plus 0.55 times the discount from the suggested retail price, plus the tier's bonus. The game adds 0.30 because these shoppers are already looking, and above retail the chance falls faster:</p>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="demo">
+            <h3>Try it: one store alone, a dining set with a $500 wholesale price and $800 suggested retail</h3>
+            <canvas id="buyCv" width="700" height="230" aria-label="The store's average profit at each price, with your price marked"></canvas>
+            <label>Your price <span id="buyPv"></span></label><input type="range" id="buyP" min="400" max="1300" step="10" value="700">
+            <label>Shoppers this season <span id="buyNv"></span></label><input type="range" id="buyN" min="10" max="150" step="5" value="80">
+            <label>Units in the lot <span id="buyUv"></span></label><input type="range" id="buyU" min="5" max="60" step="5" value="20">
+            <p class="read mb-0 mt-2" id="buyRead"></p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <span class="ctrl-label">The rule (from profit.html)</span>
+<pre class="code">BUY = { base: 0.12, slope: 0.55, cap: 0.85,
+        KEEN: 0.30, ABOVE: 0.9, FLOOR: 0.01 }
+d = (retail − price) / retail      <span class="c">// the discount</span>
+chance = base + KEEN
+       + (d ≥ 0 ? slope × d : ABOVE × d)
+       + tier bonus                <span class="c">// capped 0.01 to 0.85</span>
+TIERS: Bronze 50% (+0), Silver 35% (+0.05),
+       Gold 15% (+0.12)</pre>
+          <p class="small mt-2 mb-0" id="buyTiers"></p>
+          <p class="small mt-2 mb-0">The curve is the <b>average</b> profit with this many shoppers: units sold × price, plus leftovers cleared at 40% of wholesale, minus what the lot cost. The game itself plays every shopper one by one, day by day, and Willy may stock the same product, which changes everything (section 2).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Cheaper isn't always better -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">2</span>Why the cheaper store doesn't always win</div>
+      <p>This is the heart of the game, and the example from the plan. You and Willy each buy <b>20 dining sets at $500</b>. You charge <b class="you">$600</b>; Willy charges <b class="willy">$700</b>. Shoppers go to you first. When the market is <b>strong</b>, you sell out early for a small profit, and the shoppers who come after have to pay Willy's higher price, so he makes more. When it's <b>thin</b>, you take nearly every buyer and Willy is left with stock that clears at 40% of cost. Where does the winner flip?</p>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="demo">
+            <h3>Try it: move the market size and watch who comes out ahead</h3>
+            <canvas id="flipCv" width="700" height="240" aria-label="Average profit for you and Willy at each market size, with the market size you picked marked"></canvas>
+            <label>Shoppers who come looking for a dining set <span id="flipNv"></span></label><input type="range" id="flipN" min="0" max="22" step="1" value="14">
+            <p class="read mb-0 mt-2" id="flipRead"></p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <span class="ctrl-label">Real results from the engine</span>
+          <p class="small">Every point is the average of <b>300 seasons</b> played by the game's own engine (<code>sellOffer</code>, shoppers arriving day by day, without theft and damage), at each market size from 10 to 120 shoppers.</p>
+          <ul class="small mb-2">
+            <li>Below about <b>25 shoppers</b> even you lose money: 20 sets don't sell.</li>
+            <li>From about <b>30 to 60</b>, the cheaper store wins and Willy loses.</li>
+            <li>The winner flips at about <b>65 shoppers</b>. At $700 only about 52% of shoppers will buy (at $600, 59%), so Willy needs a lot of shoppers left over after you sell out.</li>
+            <li>Above about <b>85</b>, both sell out, and Willy's $100 higher price earns him exactly $2,000 more.</li>
+          </ul>
+          <p class="small mb-0"><b>The lesson:</b> the right price depends on how big the market will be (the tools help you estimate it) and what Willy will charge (you have to read his habits). That's why the Price Tester asks for your guess of Willy's price.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. The forecaster -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">3</span>How the forecaster learns, season by season</div>
+      <p>The town has <b>8 seasons of history</b> before a game starts: what every category sold, at what price, in which season and economy. The forecaster (<code>trainModel</code>) works out each category's season effect from all those sales reports, then adds your own and Willy's reports as the game goes on. Its typical error comes from <b>backtesting</b>: it forecasts each past season from the seasons before it and measures how far off it was. The Price Tester spreads its 200 trial seasons by that error, which gives the 10%–90% band.</p>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="demo">
+            <h3>Try it: the same forecast of 300 shoppers, at the start of each season of a 3-year game</h3>
+            <canvas id="errCv" width="700" height="200" aria-label="The forecast band for 300 expected shoppers, getting narrower as the game goes on"></canvas>
+            <label>Season of the game <span id="errSv"></span></label><input type="range" id="errS" min="0" max="11" step="1" value="0">
+            <p class="read mb-0 mt-2" id="errRead"></p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <span class="ctrl-label">Real results from the engine</span>
+          <p class="small">The typical error, averaged over 12 three-year games, at the start of each season. It starts fairly small because 8 seasons of the town's history are already known. Every season adds about 10 more sales reports (the town's, yours and Willy's), and the band narrows from about <b>±13%</b> to about <b>±11%</b>.</p>
+          <p class="small mb-0">What can't be learned is the luck: each season's shoppers are ±10% at random, and fashion moves a little each season. So the band never shrinks to nothing. <b>Reading the market well wins most games, but not every season.</b></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. The tools -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">4</span>The tools, rebuilt from the Sales Analytics app</div>
+      <p class="small">The owner's <b>Sales Analytics</b> sample app (Python, with MLflow) has a profit simulator, dashboards and a sales history explorer. Profit rebuilds them in JavaScript inside the game, and the market uses the app's purchase rule and data shapes (categories, retail price ranges, margins, tiers and channels).</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered ref bg-white">
+          <thead><tr><th>In the Sales Analytics app</th><th>In Profit</th><th>What it does in the game</th></tr></thead>
+          <tbody>
+            <tr><td>Gross Profit Simulator</td><td><b>🧮 Price Tester</b> on every offer</td><td>Plays 200 trial seasons for each price you try, with your restocking, advertising and upgrades and your guess of Willy's price; shows expected buyers, sold, left, profit and a 10%–90% band, and recommends a price.</td></tr>
+            <tr><td>Retrain (the ML model)</td><td><b>Forecast model</b> tab</td><td>Retrained at the start of every season on every sales report so far; shows the season effects it found and how wrong it was each season.</td></tr>
+            <tr><td>Dashboard</td><td><b>Dashboard</b> tab</td><td>Cash, kept stock, net worth, sell-through, best category and each season's net worth change for both stores.</td></tr>
+            <tr><td>History Explorer</td><td><b>Market history</b> tab</td><td>What sold in any past season, at what price and to whom (tier and channel), including your store and Willy's.</td></tr>
+            <tr><td>Compare</td><td><b>Compare seasons</b> tab</td><td>Two seasons side by side: economy, fashion and shoppers per unit in each category.</td></tr>
+            <tr><td>Raw Data</td><td><b>Sales ledger</b> tab</td><td>Every sale in the game, filtered by season, store, category, tier and channel.</td></tr>
+            <tr><td>Campaigns</td><td><b>Season calendar</b> tab</td><td>The seasons played, this one and those to come, with each season's announced economy.</td></tr>
+            <tr><td>(new in the game)</td><td><b>Profit and loss</b>, <b>Your books</b>, <b>Turnover explained</b></td><td>Your books and Willy's for any seasons you pick, set out the cash way and the accountant's way; the retail numbers (markup, sell-through, money turns, GMROI).</td></tr>
+            <tr><td>(new in the game)</td><td><b>Decision or luck?</b></td><td>Replays the same season 24 times with fresh luck, to show whether a result came from the decision or from luck.</td></tr>
+            <tr><td>(new in the game)</td><td><b>Staffing check</b>, <b>advert check</b>, <b>upgrade payback</b></td><td>On the Running the store page: from your own books, what each staffing level, advert and upgrade is likely to be worth.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Willy -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">5</span>How Willy thinks</div>
+      <p class="small">Willy is Golf's Willy in a shop apron. He chooses at the same time as you, <b>sealed</b>: the code that chooses for him never sees your choices, only what a player could see (the offers, the news, the history and the reveals of past seasons). The same brain can play either store, so the levels were tested against each other in Node.</p>
+      <div class="flow mb-3">
+        <div class="box"><b>🙂 Easy: Steady Willy</b>Marks up about 40% on almost everything he can afford, always hires extra staff, never restocks and always clears his leftovers.</div>
+        <div class="arrow">→</div>
+        <div class="box"><b>🧐 Normal: Shopkeeper Willy</b>Plays like a careful player with the Price Tester: guesses your price from your habits, tests five prices, buys when he expects 5% or more, keeps 15% of his cash back, and runs his store by rules of thumb.</div>
+        <div class="arrow">→</div>
+        <div class="box"><b>🎩 Sharp: Tycoon Willy</b>Weighs whether you'll stock each offer, restocks in strong markets, ranks offers by expected return, keeps cash back before Holiday, keeps leftovers only if next season's forecast will sell them, and uses the staffing, advert and upgrade checks.</div>
+      </div>
+      <p class="small"><b>Reading you.</b> From the reveals, Willy works out how often you buy and how you price: as a markup on wholesale or as a share of retail, whichever you follow more steadily. Early in a game he blends that with a cautious first guess.</p>
+      <span class="ctrl-label">Results (32 fresh 2-year games each, 29 Nov 2026, with the running costs)</span>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered ref bg-white mb-0">
+          <thead><tr><th>Match</th><th class="num">Games won</th></tr></thead>
+          <tbody>
+            <tr><td>Normal Willy against Easy Willy</td><td class="num">31 of 32</td></tr>
+            <tr><td>Sharp Willy against Easy Willy</td><td class="num">32 of 32</td></tr>
+            <tr><td>Sharp Willy against Normal Willy</td><td class="num">31 of 32</td></tr>
+            <tr><td>A careful test player (Price Tester, staffing check) against Easy</td><td class="num">31 of 32</td></tr>
+            <tr><td>The careful test player against Normal</td><td class="num">14 of 32</td></tr>
+            <tr><td>The careful test player against Sharp</td><td class="num">6 of 32</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small mt-2 mb-0">Easy is for learning. Normal is about an even match for a careful player, and Sharp is hard: it reads a predictable player well. Willy's face changes with the news (happy, grinning, worried or thinking), and on each season's report he says what he thinks of it.</p>
+    </div>
+  </div>
+
+  <!-- 6. Running costs and the books -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">6</span>Running the store, and keeping the books</div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <p class="small"><b>Fixed costs</b> are $62,500 a season ($250,000 a year): rent, utilities, upkeep, property tax, insurance and a skeleton staff. They're paid whatever you do. <b>Variable costs</b> are chosen each season: extra staff (each staffing level can serve so many sales a day across all your products; a shopper nobody can serve walks out), advertising (more shoppers come to your store first) and lasting upgrades (a showroom refit, security, a better warehouse, faster logistics).</p>
+          <p class="small mb-0">Tested over many games: a skeleton staff alone cost about $150,000 over two years in lost sales, extra staff paid best and full staff was more than most seasons needed; $10,000 of advertising paid, but bigger budgets mostly didn't; each upgrade roughly pays for itself in a 2-year game and pays well in a 3-year one.</p>
+        </div>
+        <div class="col-lg-6">
+          <span class="ctrl-label">A season's net profit, two ways (the same answer to the cent)</span>
+<pre class="code"><span class="c">// the cash way: how the game keeps score</span>
+money in − money out = change in cash
++ change in kept stock (at its 40% value)
+= net profit (the change in net worth)
+
+<span class="c">// the accountant's way: where it came from</span>
+sales − cost of goods sold = gross margin
+− theft and damage − write-downs + write-backs
+− loss on clearing − storage − running costs
+= net profit</pre>
+          <p class="small mt-2 mb-0">The <b>Profit and loss</b> tab sets out your books and Willy's both ways for any seasons you pick. A test plays 120 games and checks that both ways equal the change in net worth to the cent in every season and every range of seasons. The worked example is in <a href="../GAME-8-Profit/HOW-TO-PLAY-PROFIT.html#example">How to play</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Look and sound -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">7</span>The street, the sounds and phones</div>
+      <ul class="small mb-0">
+        <li><b>The street</b> is drawn on a canvas while the season plays. It shows both shops with their portraits on the signs, each product in the window with its stock bar, and shoppers walking in and leaving with parcels. One walker stands for several sales in a busy season, so the street never floods, and walkers move by the clock, not by frames, so a slow phone shows the same street. It also shows SOLD OUT signs, 🚨 for a break-in, 💧 for a burst pipe, the takings, and the season's decorations.</li>
+        <li><b>The faces</b>: your shopkeeper is one of the ten Billiards portraits, drawn in code; Willy is an SVG drawing with four expressions.</li>
+        <li><b>The sounds</b> are made with the browser's WebAudio as the game runs: a door bell, a paper rustle for the sealed reveal, a till "ka-ching" as takings mount, a chime when something sells out, an alarm for a break-in, and a fanfare or a sad trombone at the end. One link turns them all off, and the game remembers.</li>
+        <li><b>On phones</b> the money strip shows both stores side by side, and the Price Tester slides up as a sheet from a floating 🧮 button.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 8. What Claude Code built -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">8</span>What Claude Code built, and how it was checked</div>
+      <p class="small">Claude Code wrote the game from the plan; no code was borrowed. The purchase rule and the data shapes come from the owner's Sales Analytics app, rewritten in JavaScript. The game file has two scripts:</p>
+      <div class="flow mb-3">
+        <div class="box"><b>sim: the market</b>Offers, shoppers, the purchase rule, restocking, theft and damage, the one-year rule, the forecaster, the Price Tester, Willy's brain, the running costs and the books. It draws nothing, so test programs can play thousands of games without a browser. Every random thing has its own seeded stream, so the shoppers for an offer never depend on what either store chose.</div>
+        <div class="arrow">→</div>
+        <div class="box"><b>game-ui: the screens</b>The title, the newspaper, the offers, Running the store, the reveal, the street, the reports, the Analysis tabs, Practice, sound and saving. It asks the market what happened and shows it.</div>
+      </div>
+
+      <span class="ctrl-label">Timeline</span>
+      <p class="small mb-2"><span class="tag chg">decided</span> and <span class="tag chg">changed</span> mark choices the owner made.</p>
+      <div class="table-responsive">
+      <table class="table table-sm table-bordered ref timeline mb-3 bg-white">
+        <thead><tr><th>When</th><th>What was built</th></tr></thead>
+        <tbody>
+          <tr><td>28 Nov 2026</td><td><b>The plan:</b> a retail game against Willy, with the tools from the Sales Analytics app, in 6 phases. <span class="tag chg">decided</span> 2 years of 3 offers a season by default, whole offers only, sealed choices, furniture first (every category in one table so other retail lines can be added), clear or keep leftovers, free tools, everything in JavaScript, Golf's Willy, the 10 Billiards portraits, $15,000 overheads and no loans.</td></tr>
+          <tr><td>28 Nov 2026</td><td><b>Phase 1, the market engine and Practice.</b> <span class="tag chg">decided</span> Added at the owner's request: capital counters for both stores, theft and damage, break-ins and burst pipes, and the one-year rule (stock unsold after a year is forced out at 25%). Then the owner's aim, <b>skill, not luck</b>: popularity shown as a rating, the economy announced, slow fashion, 8 seasons of history, restocking with lead times, the retail numbers (sell-through, money turns, GMROI), every verdict explained, and "decision or luck?".</td></tr>
+          <tr><td>28 Nov 2026</td><td><b>Phase 2, the whole game:</b> the newspaper, three offers a season, the sealed reveal, the season playing out, the report with leftovers to clear or keep, the end with grades and a report card, and saving. Offers were made bigger ($20,000–$300,000) after tests showed most of the million sitting idle.</td></tr>
+          <tr><td>28 Nov 2026</td><td><b>Phase 3, the tools:</b> the forecaster, the Price Tester on every offer, and the Analysis tabs from the app.</td></tr>
+          <tr><td>28 Nov 2026</td><td><b>Phase 4, Willy's brain:</b> Easy, Normal and Sharp, tuned over many test games; grades by return a year.</td></tr>
+          <tr><td>29 Nov 2026</td><td><span class="tag chg">changed</span> <b>Running costs:</b> the $15,000 overheads became $250,000 a year of fixed costs plus variable costs (extra staff, advertising, lasting upgrades) chosen on a new "Running the store" page, with a check for each. The market was made about twice as big to carry the costs, and Willy's levels were tuned again.</td></tr>
+          <tr><td>29 Nov 2026</td><td><b>How to play Profit</b>, a step-by-step guide with a real worked season. Writing it found a Price Tester bug: "Expected buyers" left out the extra shoppers from advertising and the refit. Fixed.</td></tr>
+          <tr><td>29 Nov 2026</td><td><span class="tag chg">decided</span> <b>The Profit and loss tab</b>, at the owner's request: the worked example's format for your seasons and Willy's.</td></tr>
+          <tr><td>29 Nov 2026</td><td><b>Phase 5, look, sound and phones:</b> the street, Willy's faces and lines, the sounds and the phone layouts. The owner tested it on a phone: "looks good".</td></tr>
+          <tr><td>29 Nov 2026</td><td><b>Phase 6:</b> this page and the portal card.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <span class="ctrl-label">How it was checked</span>
+      <ul class="small mb-0">
+        <li><b>Node tests</b> play the market without a browser: the plan's example comes out as described, the best price is never at the edge of the range, a fundamentals player beats simple rivals in 40 of 40 games, 1,000 random games balance to the cent, saves reload exactly, Willy never sees the player's choices, the Price Tester's forecasts are honest, and the books balance both ways.</li>
+        <li><b>Level-against-level games</b> in Node tuned Willy's levels and the running costs (section 5).</li>
+        <li><b>A test browser</b> played whole games through the screens at laptop, tablet and phone sizes (upright and sideways), with a reload in the middle, every Analysis tab, Practice, the street and the sounds, checking for errors and that nothing scrolls sideways.</li>
+        <li><b>People</b>: the owner played it and asked for the changes in the timeline, and tested Phase 5 on a phone.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="text-center my-4">
+    <a class="btn btn-lg fw-bold text-white px-4" style="background:#04264d;border:3px solid #ffd60a;border-radius:2rem;color:#ffd60a!important" href="../GAME-8-Profit/profit.html">▶ Play Profit</a>
+    <a class="btn btn-lg fw-bold px-4 ms-2 mt-2 mt-sm-0" style="border:2px solid #04264d;color:#04264d;border-radius:2rem" href="../GAME-8-Profit/HOW-TO-PLAY-PROFIT.html">📖 How to play</a>
+    <a class="btn btn-lg fw-bold px-4 ms-2 mt-2 mt-sm-0" style="border:2px solid #04264d;color:#04264d;border-radius:2rem" href="../index.html">🏠 Games Home</a>
+  </div>
+  <p class="small text-muted text-center">Everything written with Claude Code. The purchase rule and data shapes come from the owner's Sales Analytics app.</p>
+
+</main>
+
+<footer class="text-white py-4 mt-5">
+  <div class="container text-center small">AI Games Portal · How Profit works · <a href="../GAME-8-Profit/profit.html">💰 Play Profit</a> · <a href="../GAME-8-Profit/HOW-TO-PLAY-PROFIT.html">📖 How to play</a> · <a href="PROFIT-GAME-PLAN.html">📋 Profit plan</a> · <a href="HOW-GOLF-WORKS.html">💡 How Golf works</a> · <a href="../index.html">🏠 Games Home</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const money = d => (d < 0 ? '−' : '') + '$' + Math.abs(Math.round(d)).toLocaleString('en-US');
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function setupCanvas(cv) {   // the canvas's height attribute is its height at 700 px wide; it scales with the width
+    if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 600, H = Math.max(170, Math.round(w * +cv.dataset.h / 700));
+    cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, w, H];
+  }
+  // ---------- From profit.html (the sim): the purchase rule ----------
+  const BUY = { base: 0.12, slope: 0.55, cap: 0.85, KEEN: 0.30, ABOVE: 0.9, FLOOR: 0.01 };
+  const TIERS = [{ key: 'Bronze', w: 0.50, bonus: 0 }, { key: 'Silver', w: 0.35, bonus: 0.05 }, { key: 'Gold', w: 0.15, bonus: 0.12 }];
+  const CLEAR = 0.40;
+  function chance(price, retail, bonus) { const d = (retail - price) / retail; return clamp(BUY.base + BUY.KEEN + (d >= 0 ? BUY.slope * d : BUY.ABOVE * d) + bonus, BUY.FLOOR, BUY.cap); }
+  const avgChance = (price, retail) => TIERS.reduce((s, t) => s + t.w * chance(price, retail, t.bonus), 0);
+  // ---------- Real engine results (P-PAD/tests/explainer-data.js, 29 Nov 2026) ----------
+  // [shoppers, your average profit $, Willy's average profit $, % of 300 seasons you did better]
+  const FLIP = [[10,-3627,-6000,100],[15,-2448,-6000,100],[20,-1349,-6000,100],[25,-111,-5992,100],[30,1016,-5848,100],[35,1728,-5308,100],[40,1932,-4195,100],[45,1992,-2953,100],[50,1992,-1613,98],[55,2000,-435,88],[60,2000,792,71],[65,2000,2112,38],[70,2000,2822,21],[75,2000,3465,8],[80,2000,3807,2],[85,2000,3960,0],[90,2000,3992,0],[95,2000,4000,0],[100,2000,4000,0],[105,2000,3998,0],[110,2000,4000,0],[115,2000,4000,0],[120,2000,4000,0]];
+  // [game season, typical error %, sales reports the forecaster has]
+  const ERR = [[0,13.1,40],[1,12.5,48],[2,12.4,58],[3,12.2,69],[4,12.1,79],[5,12,90],[6,11.5,101],[7,11.3,111],[8,11.2,122],[9,11.4,132],[10,11.5,143],[11,11.6,154]];
+  const SEASON = ['Winter', 'Spring', 'Summer', 'Holiday'];
+
+  function axes(c, w, h, L, R, T, B, lo, hi, fmt) {
+    const y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
+    c.strokeStyle = '#d9cdb8'; c.lineWidth = 1; c.fillStyle = '#6c625a'; c.font = '600 11px system-ui,sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    const step = niceStep((hi - lo) / 4);
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { c.beginPath(); c.moveTo(L, y(v)); c.lineTo(w - R, y(v)); c.stroke(); c.fillText(fmt(v), L - 5, y(v)); }
+    if (lo < 0 && hi > 0) { c.strokeStyle = '#8a7d6a'; c.beginPath(); c.moveTo(L, y(0)); c.lineTo(w - R, y(0)); c.stroke(); }
+    return y;
+  }
+  function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+  const kfmt = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(Math.abs(v) % 1000 ? 1 : 0) + 'k' : Math.abs(v));
+
+  /* ---------- 1. Price, shoppers and profit (one store alone, average buyers) ---------- */
+  const WHOLESALE = 500, RETAIL = 800;
+  const profitAt = (p, n, u) => { const sold = Math.min(u, n * avgChance(p, RETAIL)); return sold * p + (u - sold) * CLEAR * WHOLESALE - u * WHOLESALE; };
+  function drawBuy() {
+    const p = +$('buyP').value, n = +$('buyN').value, u = +$('buyU').value;
+    $('buyPv').textContent = money(p) + ' (' + Math.round(p / RETAIL * 100) + '% of retail)'; $('buyNv').textContent = n; $('buyUv').textContent = u;
+    const [c, w, h] = setupCanvas($('buyCv')), L = 58, R = 12, T = 14, B = 30, P0 = 400, P1 = 1300;
+    c.fillStyle = '#fbf6ee'; c.fillRect(0, 0, w, h);
+    const pts = []; let best = P0, bestV = -Infinity;
+    for (let q = P0; q <= P1; q += 10) { const v = profitAt(q, n, u); pts.push([q, v]); if (v > bestV) { bestV = v; best = q; } }
+    const lo = Math.min(0, ...pts.map(x => x[1])), hi = Math.max(100, ...pts.map(x => x[1])), pad = (hi - lo) * 0.08;
+    const y = axes(c, w, h, L, R, T, B, lo - pad, hi + pad, kfmt), x = q => L + (q - P0) / (P1 - P0) * (w - L - R);
+    c.fillStyle = '#6c625a'; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let q = 400; q <= 1200; q += w < 500 ? 200 : 100) c.fillText('$' + q, x(q), h - B + 6);
+    // wholesale and retail marks
+    c.setLineDash([4, 4]); c.strokeStyle = '#b8a98f';
+    c.textBaseline = 'bottom'; for (const [q, t] of [[WHOLESALE, 'wholesale'], [RETAIL, 'retail']]) { c.beginPath(); c.moveTo(x(q), T); c.lineTo(x(q), h - B); c.stroke(); c.fillText(t, x(q), h - B - 3); }
+    c.setLineDash([]);
+    c.strokeStyle = '#4A2E1F'; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([q, v], i) => i ? c.lineTo(x(q), y(v)) : c.moveTo(x(q), y(v))); c.stroke();
+    c.fillStyle = '#198754'; c.beginPath(); c.arc(x(best), y(bestV), 5, 0, 7); c.fill();
+    const v = profitAt(p, n, u); c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(x(p), y(v), 7, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    const ch = avgChance(p, RETAIL), buyers = n * ch, sold = Math.min(u, buyers);
+    $('buyRead').innerHTML = `At ${money(p)}, ${Math.round(ch * 100)}% of shoppers buy: about <b>${Math.round(buyers)} buyers</b> for ${u} sets, so ${Math.round(sold)} sell` +
+      (u - sold >= 0.5 ? ` and ${Math.round(u - sold)} are cleared at ${money(CLEAR * WHOLESALE)}` : '') + `. Average profit <b style="color:${v >= 0 ? '#198754' : '#b02a37'}">${money(v)}</b>. ` +
+      `<span style="color:#198754">The best price here is ${money(best)} (${money(bestV)}).</span>`;
+    $('buyTiers').innerHTML = 'At ' + money(p) + ': ' + TIERS.map(t => `${t.key} ${Math.round(chance(p, RETAIL, t.bonus) * 100)}%`).join(', ') + `; on average <b>${Math.round(ch * 100)}%</b>.`;
+  }
+  ['buyP', 'buyN', 'buyU'].forEach(id => $(id).addEventListener('input', drawBuy));
+
+  /* ---------- 2. Where the winner flips (real engine results) ---------- */
+  function drawFlip() {
+    const i = +$('flipN').value, [n, py, pw, pct] = FLIP[i];
+    $('flipNv').textContent = n;
+    const [c, w, h] = setupCanvas($('flipCv')), L = 58, R = 12, T = 14, B = 30, N0 = 10, N1 = 120;
+    c.fillStyle = '#fbf6ee'; c.fillRect(0, 0, w, h);
+    const y = axes(c, w, h, L, R, T, B, -6500, 4500, kfmt), x = q => L + (q - N0) / (N1 - N0) * (w - L - R);
+    c.fillStyle = '#6c625a'; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let q = 10; q <= 120; q += 10) c.fillText(q, x(q), h - B + 6);
+    // where the lines cross
+    let fx = null; for (let j = 1; j < FLIP.length; j++) { const a = FLIP[j - 1], b = FLIP[j], da = a[1] - a[2], db = b[1] - b[2]; if (da > 0 && db <= 0) fx = a[0] + (b[0] - a[0]) * da / (da - db); }
+    if (fx) { c.setLineDash([4, 4]); c.strokeStyle = '#8a7d6a'; c.beginPath(); c.moveTo(x(fx), T); c.lineTo(x(fx), h - B); c.stroke(); c.setLineDash([]); c.fillText('flip ≈ ' + Math.round(fx), x(fx), T); }
+    for (const [k, col] of [[1, '#1f6feb'], [2, '#b8312f']]) { c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); FLIP.forEach((r, j) => j ? c.lineTo(x(r[0]), y(r[k])) : c.moveTo(x(r[0]), y(r[k]))); c.stroke(); }
+    for (const [v, col] of [[py, '#1f6feb'], [pw, '#b8312f']]) { c.fillStyle = col; c.beginPath(); c.arc(x(n), y(v), 6, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
+    c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'left'; c.fillStyle = '#1f6feb'; c.textBaseline = 'top'; c.fillText('You at $600', L + 6, T + 2); c.fillStyle = '#b8312f'; c.fillText('Willy at $700', L + 6, T + 18);
+    const who = py > pw ? '<span class="you">You</span> do better' : pw > py ? '<span class="willy">Willy</span> does better' : 'It\'s even';
+    $('flipRead').innerHTML = `${n} shoppers: you average <span class="you">${money(py)}</span>, Willy <span class="willy">${money(pw)}</span>. ${who} on average; you came out ahead in ${pct}% of the 300 seasons.`;
+  }
+  $('flipN').addEventListener('input', drawFlip);
+
+  /* ---------- 3. The forecast band (real engine results) ---------- */
+  function drawErr() {
+    const s = +$('errS').value, [, e, rep] = ERR[s], sd = Math.log(1 + e / 100), z = 1.2816, F = 300, lo = F * Math.exp(-z * sd), hi = F * Math.exp(z * sd);
+    $('errSv').textContent = 'Year ' + (Math.floor(s / 4) + 1) + ' · ' + SEASON[s % 4] + ' (season ' + (s + 1) + ' of 12)';
+    const [c, w, h] = setupCanvas($('errCv')), L = 20, R = 20, X0 = 180, X1 = 420, x = v => L + (v - X0) / (X1 - X0) * (w - L - R), mid = h * 0.45;
+    c.fillStyle = '#fbf6ee'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#6c625a'; c.font = '600 11px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let v = 200; v <= 400; v += 50) { c.strokeStyle = '#e3d8c4'; c.beginPath(); c.moveTo(x(v), 20); c.lineTo(x(v), h - 34); c.stroke(); c.fillText(v + ' shoppers', x(v), h - 28); }
+    // every season's band, faint, and this one bold
+    ERR.forEach(([ss, ee]) => { const sd2 = Math.log(1 + ee / 100); c.fillStyle = 'rgba(31,111,235,.06)'; c.fillRect(x(F * Math.exp(-z * sd2)), mid - 22, x(F * Math.exp(z * sd2)) - x(F * Math.exp(-z * sd2)), 44); });
+    c.fillStyle = 'rgba(31,111,235,.35)'; c.fillRect(x(lo), mid - 22, x(hi) - x(lo), 44);
+    c.fillStyle = '#4A2E1F'; c.fillRect(x(F) - 1.5, mid - 30, 3, 60);
+    c.font = '800 12px system-ui,sans-serif'; c.textBaseline = 'bottom'; c.fillText('forecast 300', x(F), mid - 32);
+    c.fillStyle = '#1f6feb'; c.textBaseline = 'top'; c.fillText(Math.round(lo), x(lo), mid + 26); c.fillText(Math.round(hi), x(hi), mid + 26);
+    $('errRead').innerHTML = `With ${rep} sales reports, the typical error is <b>±${e.toFixed(1)}%</b>, so in a bad season (10%) about ${Math.round(lo)} shoppers come, and in a good one (90%) about ${Math.round(hi)}.`;
+  }
+  $('errS').addEventListener('input', drawErr);
+
+  const all = () => { drawBuy(); drawFlip(); drawErr(); };
+  all(); window.addEventListener('resize', all);
+})();
+</script>
+</body>
+</html>
