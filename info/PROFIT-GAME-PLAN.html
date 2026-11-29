@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profit Game Plan</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!--
+  Profit game plan (Game 8). Same layout and style as the Golf plan (GOLF-PLAN.html).
+  The game's analytics tools are built from the Sales Analytics sample app in
+  C:\Daya\RAGchamp\MLFLOW-SRC-CD\SAMPLE-APP (Profit Simulator, Dashboard, History, Compare, Raw Data, Retrain).
+-->
+<style>
+  :root{
+    --biz-blue:#0d6efd;
+    --biz-blue-dark:#084298;
+    --biz-yellow:#ffc107;
+    --biz-red:#dc3545;
+    --biz-green:#198754;
+    --biz-purple:#6f42c1;
+    --nav-blue:#04264d;
+    --nav-yellow:#ffd60a;
+    --walnut:#4A2E1F;
+    --brass:#C9A24B;
+    --cream:#FBF6EE;
+  }
+  body{ background:#f7f8fa; margin:0; }
+
+  .topnav{
+    position:sticky; top:0; z-index:1030;
+    background:var(--nav-blue); color:var(--nav-yellow);
+    padding:.9rem 1.5rem; display:flex; justify-content:space-between; align-items:center;
+    box-shadow:0 .15rem .5rem rgba(0,0,0,.25);
+  }
+  .topnav .brand{ display:inline-flex; align-items:center; text-decoration:none; }
+  .topnav .brand-logo{ height:44px; width:auto; display:block; }
+  .topnav .tagline{ font-weight:600; font-size:1.05rem; color:var(--nav-yellow); letter-spacing:.15em; word-spacing:.6em; font-style:italic; }
+  @media (max-width:576px){ .topnav{ flex-direction:column; text-align:center; gap:.4rem; padding:.75rem 1rem; } }
+
+  .step-num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.9rem; height:1.9rem; border-radius:50%;
+    background:var(--biz-yellow); color:#2b2b2b; font-weight:800; font-size:.95rem; margin-right:.55rem; flex:none;
+  }
+  .step-title{ display:flex; align-items:center; font-weight:700; font-size:1.1rem; margin-bottom:.75rem; }
+  .step-card{ border:2px solid #c9d3e3; border-radius:.6rem; }
+
+  .prompt{ background:linear-gradient(120deg,var(--biz-blue-dark),var(--biz-blue)); color:#fff; border-radius:.6rem; padding:.9rem 1.1rem; font-size:1.02rem; }
+  .about-box{ background:#fde2ec; border:2px solid #f5a3c0; border-radius:.6rem; padding:.9rem 1.1rem; }
+  .about-box h2{ font-size:1.05rem; font-weight:700; color:#8a1f4a; margin-bottom:.4rem; }
+  .about-box p{ font-size:.92rem; color:#3b2a31; }
+
+  .now-box{ display:flex; gap:.75rem; flex-wrap:wrap; }
+  .now-card{ flex:1 1 220px; background:#fff; border:2px solid #dde3ec; border-radius:.6rem; padding:.7rem .9rem; }
+  .now-card.now{ border-color:#c79100; background:#fff8e1; }
+  .now-card .lbl{ font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6c757d; }
+  .now-card .val{ font-size:1.15rem; font-weight:800; line-height:1.25; margin:.15rem 0 .25rem; }
+  .now-card .det{ font-size:.86rem; color:#5a6475; }
+
+  .phase{ border-left:5px solid var(--biz-blue); }
+  .phase.p2{ border-left-color:var(--biz-green); }
+  .phase.p3{ border-left-color:var(--biz-purple); }
+  .phase.p4{ border-left-color:#c79100; }
+  .phase.p5{ border-left-color:var(--biz-red); }
+  .phase.p6{ border-left-color:#0aa2c0; }
+  .phase ul{ margin-bottom:.4rem; }
+  .accept{ background:#eefaf3; border:1px solid #bfe3cf; border-radius:.45rem; padding:.5rem .75rem; font-size:.88rem; }
+  .accept b{ color:var(--biz-green); }
+
+  table.plan th{ background:#eef3fb; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  table.plan td, table.plan th{ font-size:.9rem; vertical-align:top; }
+  table.num td, table.num th{ text-align:right; }
+  table.num td:first-child, table.num th:first-child{ text-align:left; }
+  tr.best td{ background:#e8f6ee !important; font-weight:700; }
+  td.hi{ background:#e8f6ee; } td.lo{ background:#fde8ea; } td.mid{ background:#fff8e1; }
+
+  pre.tree{ background:#0f1b2d; color:#d7e3f4; border-radius:.5rem; padding:.9rem 1rem; font-size:.85rem; margin:0; overflow-x:auto; }
+  pre.tree .c{ color:#ffd60a; }
+
+  /* Offer screen mock */
+  .screen{ border-radius:.6rem; overflow:hidden; border:3px solid var(--walnut); background:var(--cream); font:500 .85rem/1.35 system-ui,sans-serif; }
+  .screen .bar{ background:var(--walnut); color:var(--brass); display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; padding:.4rem .7rem; font-weight:700; font-size:.78rem; }
+  .screen .bar span b{ color:#fff; }
+  .screen .body{ display:flex; flex-wrap:wrap; gap:.7rem; padding:.7rem; }
+  .screen .offer{ flex:1 1 260px; background:#fff; border:2px solid #e0cfae; border-radius:.5rem; padding:.6rem .7rem; }
+  .screen .offer .big{ font-size:2.2rem; line-height:1; }
+  .screen .offer h4{ font-size:1rem; font-weight:800; margin:.3rem 0 .2rem; }
+  .screen .offer .row2{ display:flex; justify-content:space-between; font-size:.8rem; border-bottom:1px dashed #e8dcc4; padding:.15rem 0; }
+  .screen .btns{ display:flex; gap:.4rem; margin-top:.5rem; }
+  .screen .btns span{ flex:1; text-align:center; border-radius:2rem; padding:.35rem 0; font-weight:800; color:#fff; }
+  .screen .btns .acc{ background:var(--biz-green); } .screen .btns .pas{ background:#6c757d; }
+  .screen .price{ margin-top:.5rem; font-size:.78rem; }
+  .screen .price .trk{ height:6px; background:#e8dcc4; border-radius:3px; position:relative; margin:.4rem 0 .2rem; }
+  .screen .price .trk i{ position:absolute; top:-4px; left:38%; width:14px; height:14px; border-radius:50%; background:var(--walnut); }
+  .screen .tools{ flex:1 1 300px; background:#E6EDE1; border:2px solid #c3d1b8; border-radius:.5rem; padding:.6rem .7rem; }
+  .screen .tools .tabs{ display:flex; gap:.25rem; flex-wrap:wrap; margin-bottom:.4rem; }
+  .screen .tools .tabs span{ border:1px solid #9bb08a; border-radius:.3rem; padding:0 .35rem; font-size:.68rem; font-weight:700; }
+  .screen .tools .tabs span.sel{ background:var(--walnut); color:var(--brass); border-color:var(--walnut); }
+  .screen .tools table{ width:100%; font-size:.72rem; }
+  .screen .tools td, .screen .tools th{ padding:.1rem .25rem; text-align:right; }
+  .screen .tools td:first-child, .screen .tools th:first-child{ text-align:left; }
+  .screen .tools .rec td{ background:#c9e8d3; font-weight:800; }
+  .screen .willy{ flex:0 0 150px; text-align:center; background:#fff; border:2px solid #e0cfae; border-radius:.5rem; padding:.5rem; }
+  .screen .willy .bubble{ background:#fff8e1; border:1px solid #f0c75e; border-radius:.5rem; font-size:.72rem; padding:.25rem .35rem; margin-top:.3rem; }
+
+  .swatch{ display:inline-block; width:.9rem; height:.9rem; border-radius:.2rem; vertical-align:-2px; border:1px solid rgba(0,0,0,.25); margin-right:.3rem; }
+  .tag{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; color:#fff; white-space:nowrap; }
+  .tag-must{ background:var(--biz-green); } .tag-nice{ background:#6c757d; } .tag-open{ background:var(--biz-red); }
+  .reuse{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; background:#e7f1ff; color:#084298; border:1px solid #9ec5fe; white-space:nowrap; }
+  .new{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; background:#fff3d6; color:#7a5600; border:1px solid #f0c75e; white-space:nowrap; }
+
+  .story{ display:flex; gap:.75rem; flex-wrap:wrap; }
+  .story > div{ flex:1 1 280px; border-radius:.5rem; padding:.7rem .85rem; font-size:.88rem; }
+  .story .good{ background:#eefaf3; border:2px solid #bfe3cf; }
+  .story .bad{ background:#fdf0f1; border:2px solid #f1bcc2; }
+  .story h3{ font-size:.95rem; font-weight:800; margin-bottom:.35rem; }
+
+  footer{ background:var(--nav-blue); }
+  footer a{ color:#fff; }
+  kbd{ background:#04264d; }
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP NAV -->
+<div class="topnav">
+  <a class="brand" href="../index.html"><img class="brand-logo" src="../logo.svg" alt="RAG Champ"></a>
+  <div class="tagline">AI Games Portal</div>
+</div>
+
+<main class="container my-4">
+
+  <!-- How AI plays a part (pink box) -->
+  <div class="about-box mb-4">
+    <h2>What is this plan and how does AI play a part?</h2>
+    <p class="mb-0">This page is the build plan for <strong>Game 8: Profit</strong>, a business strategy game in the RAG Champ Games portal. Like the other games, an AI coding agent (Claude Code) will write it as one HTML file with plain JavaScript. There are no frameworks, no build step and no server. The player's <strong>analytics tools</strong> come from the owner's <em>Sales Analytics</em> sample app (<code>MLFLOW-SRC-CD/SAMPLE-APP</code>): its Gross Profit Simulator, Dashboard, History Explorer, Compare, Explore Raw Data and Retrain pages are rebuilt as tools inside the game. The app's prediction model, which estimates the chance that a customer buys at a given discount, is rewritten in JavaScript so it runs in the browser. <strong>PLEASE NOTE: players don't need any AI to play the game.</strong> The AI is used only to write the code.</p>
+  </div>
+
+  <h1 class="h3 fw-bold mb-1">💰 Profit: Development Plan</h1>
+  <p class="text-muted mb-3">Plan date: 28 Nov 2026 · Decisions agreed 28 Nov 2026 · Status: <strong>Phases 1–4 built 28 Nov 2026 (<a href="../GAME-8-Profit/profit.html">play Profit</a>)</strong> · Folder: <code>GAME-8-Profit/</code> · Analytics source: <code>MLFLOW-SRC-CD/SAMPLE-APP</code></p>
+
+  <div class="prompt mb-4">
+    <strong>Goal:</strong> Build <code class="text-warning">GAME-8-Profit/profit.html</code>, a retail business game. You run a furniture store with <strong>$1,000,000 of working capital</strong>. Across the street, <strong>Willy</strong> runs a rival store. Each season, wholesalers make offers to both of you, for example <em>"$10,000 buys 20 dining sets at $500 each"</em>. Each of you secretly decides to <strong>Accept</strong> or <strong>Pass</strong>, and if you accept, you set your own <strong>selling price</strong>. Then the season plays out: shoppers go to the cheaper store first, and when that store sells out, they go to the other one. The economy, the time of year and what is in fashion decide how many shoppers come. The aim is to end the game with a bigger <strong>return on your million</strong> than Willy. Analytics tools help you decide, but they never know what Willy will do.
+  </div>
+
+  <div class="now-box mb-4">
+    <div class="now-card now"><div class="lbl">Start</div><div class="val">$1,000,000 each</div><div class="det">You and Willy start with the same cash, the same empty store and the same offers.</div></div>
+    <div class="now-card"><div class="lbl">Game length</div><div class="val">2 years · 8 seasons</div><div class="det">3 offers a season, so 24 decisions. Also 1 year (short) and 3 years (long) in the menu.</div></div>
+    <div class="now-card"><div class="lbl">Each offer</div><div class="val">Accept or Pass, then price</div><div class="det">Both of you decide in secret. The choices are shown together, then the season's sales run.</div></div>
+    <div class="now-card"><div class="lbl">Winner</div><div class="val">Higher return (ROI)</div><div class="det">ROI = (final net worth − $1,000,000) ÷ $1,000,000. Net worth counts cash plus unsold stock at its clearance value.</div></div>
+  </div>
+
+  <!-- 1. How it plays -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">1</span>How it plays</div>
+      <p class="small">One <b>season</b> (a quarter of a year: Winter, Spring, Summer, Holiday) goes like this:</p>
+      <ol class="small mb-2">
+        <li><b>News.</b> The season opens with a short news sheet. It shows the season, an <b>economy reading</b> (Boom, Steady or Slump, with a consumer confidence number), and two or three headlines that hint at fashions and events, such as <em>"Heatwave forecast: patio sets flying off shelves"</em> or <em>"New housing estate opens: 400 families moving in"</em>. Some headlines are useful, some are noise.</li>
+        <li><b>Offers.</b> Three offers arrive, one at a time. Each shows a product (category, picture, name), its <b>wholesale price</b>, the <b>suggested retail price</b>, the <b>number of units</b> and the total <b>investment</b>, plus the product's <b>customer rating</b> (★ 1–5, a good guide to how popular it is) and the supplier's <b>restock lead time</b> (15, 30, 45 or 60 days). The same offer goes to you and to Willy.</li>
+        <li><b>Your decision.</b> Open any of the tools (section 4) to study the offer, then press <b>Accept</b> or <b>Pass</b>. If you accept, set your selling price with a slider (from the wholesale price up to 3 times it). The cash leaves your account at once. You can't accept an offer you can't afford.</li>
+        <li><b>Willy decides too</b>, at the same time and in secret. His portrait shows "thinking…" and then a sealed envelope.</li>
+        <li><b>The reveal.</b> When all three offers are decided, both stores' choices are shown side by side: who bought what, and at what price.</li>
+        <li><b>The season's sales.</b> A short animation shows shoppers walking down the street into the two stores, shelves emptying and tills ringing, with a day counter from 1 to 90. A store can sell out part-way through.</li>
+        <li><b>Restocking.</b> With the price, each store chooses whether to <b>restock</b> (up to 3 times) and its <b>reorder point</b>: when stock falls to that many units, another lot is ordered, paid for from capital and the season's takings, and it arrives after the lead time.</li>
+        <li><b>The report.</b> For each product: units sold by each store, the day it sold out, money taken, profit, the retail numbers (sell-through, gross margin, money turns, inventory turnover, GMROI), <b>why</b> it came out that way, and <b>decision or luck?</b> (section ★ below). Plus the <b>real story</b> of the season, for example <em>"Holiday demand was strong (+35%), the economy was booming and dining sets were in fashion. You sold out on day 41; 23 shoppers then bought from Willy."</em></li>
+        <li><b>Theft and damage.</b> While stock sits on the shop floor, some of it is stolen or damaged and can't be sold. Most seasons this is a few percent (more for small decor items, less for sofas), but now and then a store has a <b>break-in</b> or a <b>burst pipe</b> that wipes out a big share of its stock in one day. Losses come from each store's own luck, so you can be hit when Willy isn't.</li>
+        <li><b>Leftover stock.</b> For each product with units left, choose <b>Clear</b> (a liquidator buys it now at 40% of wholesale) or <b>Keep</b> (it goes back on sale next season, with a storage cost of 3% of its value per season; fashion may have moved on, and it keeps facing theft and damage).</li>
+        <li><b>The one-year rule.</b> Stock still unsold <b>4 seasons after you bought it</b> is <b>forced into liquidation at 25% of wholesale</b>, worse than clearing it yourself. Each kept lot shows how many seasons it has left.</li>
+        <li><b>Running the store</b> (changed 29 Nov 2026). After the three offers, a <b>Running the store</b> page:
+          <ul>
+            <li><b>Fixed costs: $62,500 a season</b> ($250,000 a year), paid whatever you do: rent $30,000, utilities $6,000, upkeep and repairs $4,000, property tax $5,000, insurance $5,000 and the skeleton staff who keep the lights on $12,500.</li>
+            <li><b>Variable costs</b>, your choice each season and paid as it starts:
+              <ul>
+                <li><b>Staff.</b> Skeleton staff (in the fixed costs) serve up to 8 sales a day across the whole store; extra staff (+$15,000) serve 13 and cut theft by 20%; fully staffed (+$30,000) serve 20 and cut theft by 40%. On a busy day, a shopper who wants to buy when nobody is free walks out and tries Willy.</li>
+                <li><b>Advertising.</b> $10,000, $25,000 or $50,000 brings about 11%, 23% or 32% more shoppers for everything you sell, and they look at your store first. Diminishing returns.</li>
+                <li><b>Upgrades</b>, bought once and kept for the rest of the game (they are spent money, not part of net worth): ✨ showroom refit $40,000 (every shopper 4 points more likely to buy), 📹 security system $15,000 (60% less theft, break-ins rare), 🏗️ better warehouse $20,000 (less damage, burst pipes rare, half the storage cost), 🚚 faster logistics $25,000 (restocks arrive 15 days sooner, so the same money turns more often).</li>
+              </ul></li>
+            <li><b>Tools on the page:</b> a <b>staffing check</b> (expected sales a day from the forecast for every lot you take, busy days, shoppers turned away and the sales and margin lost at each staff level), an <b>advert check</b> (the extra margin each spend should bring, up to the stock you have spare) and, for each upgrade, its <b>value a season from your own books</b> and how many seasons it takes to pay back.</li>
+          </ul></li>
+      </ol>
+      <p class="small mb-2"><b>Capital counters.</b> Your capital and Willy's are on screen all the time, with the change last season and the total return so far. So you can see exactly what passing costs (the fixed costs) and what Willy's choices are doing to him.</p>
+      <p class="small mb-0"><b>Sitting on cash is a real choice.</b> Fixed costs, theft, damage and the one-year rule mean every lot carries risk, so sometimes the smart move is to pass and keep your cash for a better offer. After the last season, all remaining stock is cleared at 40% of wholesale, and the final scoreboard compares your ROI with Willy's, along with a <b>business report card</b>: gross margin, sell-through (the share of stock that sold at full price), stock turns, how often each of you was the cheaper store, and your best and worst deals.</p>
+    </div>
+  </div>
+
+  <!-- 2. Worked example -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">2</span>The owner's example: one dining set offer, two seasons</div>
+      <p class="small">Offer: <b>invest $10,000 in 20 dining sets</b> at a wholesale price of <b>$500</b> (suggested retail $800). You and Willy both accept. <b>You price at $600</b>, betting that being cheaper wins the customers. <b>Willy prices at $700.</b> Overheads, theft and damage are left out here to keep it simple.</p>
+      <div class="story mb-2">
+        <div class="good">
+          <h3>🎄 A great Holiday season: Willy wins</h3>
+          <p class="mb-1">The economy is good and dining sets are in fashion: 80 shoppers come looking for one.</p>
+          <ul class="mb-1">
+            <li>Shoppers go to the cheaper store first. <b>You sell all 20 at $600</b> by day 43: $12,000 taken, <b>profit $2,000</b>.</li>
+            <li>The shoppers who come after that have no choice but to cross the street. <b>Willy sells all 20 at $700</b> by day 77: $14,000 taken, <b>profit $4,000</b>.</li>
+          </ul>
+          <p class="mb-0"><b>Lesson:</b> when demand is bigger than both stores' stock together, the cheaper store just sells out early and leaves money on the table.</p>
+        </div>
+        <div class="bad">
+          <h3>🌧️ A weak season: you win</h3>
+          <p class="mb-1">The economy slumps: only 30 shoppers come looking for a dining set.</p>
+          <ul class="mb-1">
+            <li><b>You still sell all 20 at $600</b>, the last one on day 85: <b>profit $2,000</b>.</li>
+            <li>Hardly anyone is left for Willy. He sells 1 at $700 and clears 19 at $200 each ($3,800). He gets back $4,500 of his $10,000: a <b>loss of $5,500</b>.</li>
+          </ul>
+          <p class="mb-0"><b>Lesson:</b> when demand is thin, the cheaper store takes almost all of it, and the dearer store is stuck with stock.</p>
+        </div>
+      </div>
+      <p class="small mb-2">These are real results from the Phase 1 engine. Over 300 random strong seasons Willy does better in 97% of them; over 300 weak ones you do better every time, and Willy loses money every time (on average you make about $1,000 and he loses about $5,800, because in some weak seasons you don't quite sell out either).</p>
+      <p class="small mb-2">Theft and damage make these a little worse: with them, the averages are about $1,900 and $3,400 in the strong season, and $900 and −$5,900 in the weak one.</p>
+      <p class="small mb-0">This is the heart of the game: <b>the right price depends on how big the market will be, which you can only estimate, and on what Willy does, which you can only guess.</b> The tools help with the first part. Reading Willy is up to you.</p>
+    </div>
+  </div>
+
+  <!-- Skill, not luck -->
+  <div class="card shadow-sm step-card mb-3" style="border-color:#c79100">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">★</span>Skill, not luck: analysis, turnover and an explained verdict (added 28 Nov 2026)</div>
+      <p class="small"><b>The owner's aim:</b> a player who understands the fundamentals of retail and reads the market well should win most of the time. Luck is still there (a break-in, a few more shoppers than expected), but it must not decide the game.</p>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <p class="small mb-1"><b>1. Everything that drives demand can be read.</b></p>
+          <ul class="small">
+            <li><b>Popularity</b> is shown as a <b>customer rating</b> (★ 1–5). It tells a product's real popularity to within about 3%.</li>
+            <li>The <b>economy</b> for the season is announced, with a consumer confidence number.</li>
+            <li><b>Fashion</b> moves slowly and tends back to normal, so last season's reading is a good guide.</li>
+            <li>The <b>season pattern</b> for each category can be worked out from history: from 2 years of reports to within about 5%, from 4 years to within about 3%.</li>
+            <li>Pure luck is only ±10% on the number of shoppers, plus which shoppers come on which day, and theft and damage.</li>
+          </ul>
+          <p class="small mb-1"><b>2. The Analysis section</b> (in the game and in Practice). The market comes with <b>2 years of history</b> before the game starts (one sale report per category per season), and it grows as you play:</p>
+          <ul class="small mb-0">
+            <li><b>Demand by season</b>: a heat table of the season effect for every category and season, with the raw shoppers per unit. Expected shoppers ≈ units × popularity × season effect × economy × fashion.</li>
+            <li><b>Price and buyers</b>: every past sale as a dot (price ÷ retail against the share of shoppers who bought), with the average line. This is the purchase rule, learned from data.</li>
+            <li><b>Economy and fashion</b>: consumer confidence and each style's fashion, season by season.</li>
+            <li><b>Past seasons</b>: every season's economy, fashion and demand in one table.</li>
+            <li><b>Your books</b>: for both stores, each season's sales, cost of goods sold, gross margin, average stock, money turns, inventory turnover, GMROI and capital.</li>
+            <li><b>Turnover explained</b>: the formulas, with the owner's example.</li>
+          </ul>
+        </div>
+        <div class="col-lg-6">
+          <p class="small mb-1"><b>3. Restocking and inventory turnover (corporate finance).</b> The owner's example: a store that sells $250,000 of goods a quarter and takes 90 days to sell and replace its stock does $1,000,000 a year. If it could do that in 45 days, the same money in stock would sell $2,000,000 a year. In the game:</p>
+          <ul class="small">
+            <li>Restocking with a reorder point and the supplier's lead time.</li>
+            <li>Takings come into cash <b>as each sale is made</b>, so the next lot can be paid for with the last one's money.</li>
+            <li>The report shows <b>money turns</b> (cost of goods sold ÷ money put into the lot), the classic <b>inventory turnover</b> (÷ average stock), <b>days to sell the average stock</b> and <b>GMROI</b> (gross margin per $1 of stock).</li>
+            <li>Test result: 20 units in a strong market, with no spare cash.
+              <ul>
+                <li>No restocking: the money turns 4.0 times a year, sales $13,900.</li>
+                <li>45-day lead time: 7.2 turns, sales $25,000.</li>
+                <li>15-day lead time: 10.5 turns, sales $36,600, and profit doubles.</li>
+              </ul>
+            </li>
+            <li>In a thin market, restocking loses money ($1,600 profit becomes a $700 loss), so it only pays when the demand is there.</li>
+          </ul>
+          <p class="small mb-1"><b>4. The verdict is explained.</b> Under every result:</p>
+          <ul class="small mb-0">
+            <li><b>What happened</b>: the season's story.</li>
+            <li><b>Why</b>:
+              <ul>
+                <li>the market: thin (less demand than the two stores' stock, so the cheaper store wins), strong (more demand than stock, so the dearer store wins) or balanced</li>
+                <li>who was cheaper, and by how much</li>
+                <li>each store's markup, sell-through, gross margin and money turns</li>
+                <li>restocks, or days with an empty shelf</li>
+                <li>write-downs and theft or damage</li>
+              </ul>
+            </li>
+            <li><b>Decision or luck?</b> The same season is replayed 24 times with fresh luck. The average is what each decision was worth, and actual minus average is luck. It also shows the best price on average and the best price in hindsight.</li>
+            <li>The headline then says whether the result was <em>"mostly decision"</em> or <em>"mostly luck"</em>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="accept mt-2"><b>Tested (Phase 1):</b> a Node "skilled player" estimates shoppers from the analysis, tries prices and restocking against what it knows of its rival, and passes when it expects a loss. Over 40 whole games of 8 seasons × 3 offers it won <b>40 out of 40</b> against a rival who marks up 40%, against one who charges retail, and against one who undercuts by 10%, each time by $430,000–$660,000. Willy's Normal and Sharp levels (Phase 4) will play this way too, so beating them will take real skill.</div>
+    </div>
+  </div>
+
+  <!-- 3. The market -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">3</span>The market: who buys, and from whom</div>
+      <p class="small">The town and its shoppers follow the sample app's synthetic data (<code>data/generate_data.py</code>), scaled up and given a hidden "truth" that the tools can only estimate.</p>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <ul class="small mb-2">
+            <li><b>The town.</b> About 2,000 households, each with a <b>tier</b> (Bronze 50%, Silver 35%, Gold 15%, the app's <code>TIER_WEIGHTS</code>) and a <b>preferred channel</b> (in store or web). The town grows a little each season, and faster after a "new housing" headline.</li>
+            <li><b>Shoppers in a season.</b> For each product on sale, the number of households looking for one is<br>
+              <code>units × popularity × season × economy × fashion × luck</code><br>
+              where <i>popularity</i> (1.2–2.4 shoppers per unit) is shown as the customer rating, <i>season</i> comes from the table on the right, <i>economy</i> is 0.75 (Slump), 1.0 (Steady) or 1.25 (Boom) and is announced at the start of the season, <i>fashion</i> drifts slowly between 0.6 and 1.5 for each style (only known after the season), and <i>luck</i> is a random 0.90–1.10.</li>
+            <li><b>Will a shopper buy at this price?</b> This is the app's purchase rule (from <code>generate_data.py</code>, which its model learned):<br>
+              <code>chance = 0.12 + 0.55 × discount + tier bonus</code> (Gold +0.12, Silver +0.05), capped at 0.85.<br>
+              In the game, <i>discount</i> means how far your price is below the suggested retail price: (retail − price) ÷ retail. A price above retail gives a negative discount and a lower chance, down to a floor of 0.01. Phase 1 tunes these numbers so prices near retail are sensible.</li>
+            <li><b>Which store?</b> Shoppers arrive in random order through the 90 days. Each visits the <b>cheaper store with stock</b> first and rolls its chance at that price. If that store has sold out, or the shopper decides not to buy there, they try the other store at its price. When the prices are within 3% of each other, Gold customers stay with the store that served them before (loyalty).</li>
+            <li><b>Kept stock</b> sells again next season at the same price, unless you change it, but its style's fashion may have dropped.</li>
+            <li><b>Theft and damage</b> (each unit, each season): Decor 3% stolen + 2% damaged, Outdoor 1.2% + 2%, Dining 0.5% + 1.5%, Bedroom 0.4% + 1.2%, Sofas 0.3% + 1.5%. Losses happen on random days, so stock that sells early is safe. Rare events at one store: a <b>break-in</b> (3% of store-seasons) takes 10–30% of the stock on hand, and a <b>burst pipe</b> (2%) damages 10–40%.</li>
+          </ul>
+        </div>
+        <div class="col-lg-6">
+          <table class="table table-sm table-bordered plan num mb-2">
+            <thead><tr><th>Category</th><th>Retail range</th><th>Winter</th><th>Spring</th><th>Summer</th><th>Holiday</th></tr></thead>
+            <tbody>
+              <tr><td>🛋️ Sofas</td><td>$700–2,400</td><td class="mid">0.9</td><td class="hi">1.2</td><td class="lo">0.8</td><td class="hi">1.2</td></tr>
+              <tr><td>🍽️ Dining</td><td>$500–1,800</td><td class="mid">0.9</td><td class="mid">1.0</td><td class="lo">0.8</td><td class="hi">1.4</td></tr>
+              <tr><td>🛏️ Bedroom</td><td>$600–2,200</td><td class="hi">1.2</td><td class="mid">1.0</td><td class="mid">0.9</td><td class="mid">1.0</td></tr>
+              <tr><td>⛱️ Outdoor</td><td>$300–1,400</td><td class="lo">0.4</td><td class="hi">1.3</td><td class="hi">1.6</td><td class="lo">0.5</td></tr>
+              <tr><td>🕯️ Decor</td><td>$40–350</td><td class="mid">0.9</td><td class="mid">0.9</td><td class="mid">0.9</td><td class="hi">1.6</td></tr>
+            </tbody>
+          </table>
+          <p class="small text-muted mb-2">Categories and retail price ranges are the app's <code>CATEGORIES</code> and <code>CATEGORY_PRICE_RANGE</code>. Season numbers are first guesses, tuned in Phase 1. The season names follow the app's campaigns ("New Year Clearance", "Patio Season", "Black Friday", "Holiday Gift &amp; Decor").</p>
+          <ul class="small mb-0">
+            <li><b>Wholesale price</b> = retail × (1 − margin), with the margin drawn from the app's 25–55% range (<code>gen_products</code>).</li>
+            <li><b>Offer sizes</b> run from $20,000 to $300,000 (median about $67,000), so the million can't be spread over everything and cash runs out if you say yes too often. They were $5,000–$150,000 until Phase 2 showed that most of the million then sat idle: a skilled player made only about 4.5% in two years, because the $15,000 a season overheads ate the profit.</li>
+            <li><b>Economy</b> changes slowly: each season it can move one step (Slump ⇄ Steady ⇄ Boom), with a 70% chance it stays the same.</li>
+            <li>Every game has a <b>seed</b>, so a game can be replayed with the same offers, news and shoppers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Tools -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">4</span>The analytics tools (from the Sales Analytics sample app)</div>
+      <p class="small">Each page of the sample app becomes a tool tab beside the offer. The tools use what <b>you</b> can know: past seasons' sales, the news and the forecast model. They never see the hidden truth for the coming season, and they never know Willy's plans.</p>
+      <div class="table-responsive">
+      <table class="table table-sm table-bordered plan">
+        <thead><tr><th>Game tool</th><th>From the app</th><th>What it does in the game</th></tr></thead>
+        <tbody>
+          <tr><td><b>🧮 Price Tester</b> <span class="tag tag-must">core</span></td><td>Gross Profit Simulator<br><code>profit_simulator_service.run_scenarios</code></td><td>Enter 3 selling prices (up to 5). For each one it shows <b>expected buyers</b> (the sum of every in-market household's buy chance, as in the app), <b>expected units sold</b> (new: capped at your stock), <b>leftover</b>, revenue, cost and <b>expected gross profit</b>, and marks the best price <b>Recommended</b>. It keeps the app's guardrails: a <b>warning badge</b> when a price is outside the range seen in past sales, and a reminder that it is a forecast, not a promise. New in the game: a <b>low–high band</b> (the 10% and 90% results of 200 quick trial seasons), and the line <em>"This tool does not know what Willy will charge."</em> Built with a box for <b>your guess of Willy's price</b> (he won't stock it, a 40% or 25% markup, retail, or any price), so a player who reads Willy can test against him, and it uses your restocking settings.</td></tr>
+          <tr><td><b>📊 Store Dashboard</b></td><td>Dashboard<br><code>get_dashboard_summary</code></td><td>Headline numbers: cash, stock value, profit so far, ROI against Willy, sell-through, best category, and a bar chart of profit by season.</td></tr>
+          <tr><td><b>📅 Season Calendar</b></td><td>Campaigns</td><td>The seasons played and to come, with each past season's economy, fashions and total demand by category (shown once a season is over).</td></tr>
+          <tr><td><b>🕰️ Market History</b></td><td>History Explorer<br><code>get_response_summary</code></td><td>Pick a past season: how many shoppers came for each category, the prices each store charged, the share of shoppers who bought, and the sales split by tier and channel.</td></tr>
+          <tr><td><b>⚖️ Compare Seasons</b></td><td>Compare</td><td>Two past seasons side by side, for example Holiday last year against Summer, to see how much the season and the economy moved demand.</td></tr>
+          <tr><td><b>🧾 Sales Ledger</b></td><td>Explore Raw Data<br><code>get_raw_interactions</code></td><td>Every sale in the game, grouped by season, product, store, the buyer's tier and channel (units, sales, average price), with the app's filters. Grouped rather than one row per sale: a long game has tens of thousands of single sales, too many to save in the browser.</td></tr>
+          <tr><td><b>🔁 Forecast Model</b></td><td>Retrain + MLflow model eras</td><td>The forecaster is "retrained" on all sales so far at the end of every season, like the app's one-model-per-era history. The tab shows <em>"Model v5, trained on seasons 1–5"</em>, how wrong its last forecasts were, and a <b>what drives demand</b> chart (in place of the app's feature importance: season, economy, fashion, price). In season 1 it knows little and its bands are wide; by season 8 they are much narrower.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small mb-0"><b>How the forecast stays honest.</b> The forecaster uses the same purchase rule as the market, but with its own <i>estimates</i> of economy and fashion, read from the news and fitted to past sales. Its error shrinks as history grows. So the tools are genuinely useful, but a player who also reads the headlines and watches Willy can beat them. This follows the app's own guardrail: <em>"a solid decision-support estimate, not a guarantee."</em></p>
+    </div>
+  </div>
+
+  <!-- 5. Screen -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">5</span>What the offer screen looks like</div>
+      <div class="screen mb-2" role="img" aria-label="Sketch of the offer screen: the offer card, the Price Tester tool and Willy thinking">
+        <div class="bar"><span>Year 1 · <b>Holiday</b> · Offer 2 of 3</span><span>Economy <b>Steady (102)</b></span><span>Your cash <b>$742,300</b></span><span>Willy's cash <b>$756,900</b></span></div>
+        <div class="body">
+          <div class="offer">
+            <div class="big">🍽️</div>
+            <h4>"Harvest" oak dining set (table + 6 chairs)</h4>
+            <div class="row2"><span>Wholesale price</span><b>$500</b></div>
+            <div class="row2"><span>Suggested retail</span><b>$800</b></div>
+            <div class="row2"><span>Units</span><b>20</b></div>
+            <div class="row2"><span>Investment</span><b>$10,000</b></div>
+            <div class="price">Your selling price: <b>$700</b> (markup 40%)<div class="trk"><i></i></div><span class="text-muted">$500 · · · · · · · · · $1,500</span></div>
+            <div class="btns"><span class="acc">ACCEPT</span><span class="pas">PASS</span></div>
+          </div>
+          <div class="tools">
+            <div class="tabs"><span class="sel">🧮 Price Tester</span><span>📊 Dashboard</span><span>🕰️ History</span><span>⚖️ Compare</span><span>🧾 Ledger</span><span>🔁 Model</span></div>
+            <table>
+              <thead><tr><th>Price</th><th>Buyers</th><th>Sold</th><th>Left</th><th>Profit</th><th>Band</th></tr></thead>
+              <tbody>
+                <tr><td>$600</td><td>31</td><td>20</td><td>0</td><td>$2,000</td><td>2.0k–2.0k</td></tr>
+                <tr class="rec"><td>$700 ★</td><td>22</td><td>20</td><td>0</td><td>$4,000</td><td>1.1k–4.0k</td></tr>
+                <tr><td>$800</td><td>14</td><td>14</td><td>6</td><td>$2,400</td><td>−0.8k–4.6k</td></tr>
+              </tbody>
+            </table>
+            <div class="small mt-1">★ Recommended · Model v7 · ⚠ does not know Willy's price</div>
+          </div>
+          <div class="willy">
+            <svg viewBox="0 0 120 130" width="90" role="img" aria-label="Willy the shopkeeper">
+              <path d="M18 130 Q 22 96 60 92 Q 98 96 102 130 Z" fill="#b8312f"/>
+              <path d="M40 100 L80 100 L84 130 L36 130 Z" fill="#2f5d8a"/>
+              <rect x="52" y="80" width="16" height="15" rx="5" fill="#e0a476"/>
+              <ellipse cx="60" cy="62" rx="27" ry="26" fill="#eab48a"/>
+              <path d="M34 52 q-6 10 2 18" fill="#5a3418"/><path d="M86 52 q6 10 -2 18" fill="#5a3418"/>
+              <path d="M31 46 Q 34 18 62 18 Q 90 20 90 46 Z" fill="#efe6d2"/>
+              <path d="M30 46 Q 60 38 104 50 Q 100 56 88 54 Q 60 47 32 52 Z" fill="#c9b99a"/>
+              <circle cx="48" cy="61" r="3" fill="#3a2414"/><circle cx="70" cy="61" r="3" fill="#3a2414"/>
+              <circle cx="42" cy="72" r="5" fill="#f19a88" opacity=".7"/><circle cx="78" cy="72" r="5" fill="#f19a88" opacity=".7"/>
+              <path d="M46 72 Q 60 88 75 72 Z" fill="#fff" stroke="#7a3b25" stroke-width="2"/>
+            </svg>
+            <div><b>Willy</b></div>
+            <div class="bubble">Thinking… 🤔</div>
+          </div>
+        </div>
+      </div>
+      <p class="small text-muted mb-0">A sketch, not the final art. The numbers in the Price Tester are the dining set example from section 2: at $800, 6 sets are left over and cleared at $200 each, so the profit is $11,200 + $1,200 − $10,000 = $2,400. On a phone the three panels stack, and the tools open as a sheet that slides up over the offer.</p>
+    </div>
+  </div>
+
+  <!-- Willy -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">★</span>Meet Willy, the competitor</div>
+      <p class="small">Willy is the cheerful golfer from <a href="GOLF-PLAN.html">Golf</a>, now running a furniture store across the street (cream cap, brown hair, big smile, red shirt, and a blue shop apron). He is drawn in code. He plays by exactly the same rules as you: the same offers, cash, overheads and market, and his own copy of the tools, with his own forecast errors. He never sees your choices before making his own.</p>
+      <table class="table table-sm table-bordered plan mb-2">
+        <thead><tr><th>Level</th><th>How Willy plays</th></tr></thead>
+        <tbody>
+          <tr><td><b>Easy: "Steady Willy"</b></td><td>Accepts most offers he can afford, always prices at about 1.4 × wholesale, and always clears leftovers. Predictable, so you can learn to play around him.</td></tr>
+          <tr><td><b>Normal: "Shopkeeper Willy"</b></td><td>Plays the way a careful player uses the Price Tester. He reads your usual price from the reveals and enters it as his guess, tests five prices (one just under yours), buys when the best average profit beats 5% of the cost, keeps 15% of the million back, and clears his leftovers. An even match for a careful player.</td></tr>
+          <tr><td><b>Sharp: "Tycoon Willy"</b></td><td>Also studies <b>you</b>: from your past prices he estimates your usual markup and your habits. When he expects a strong season and you tend to undercut, he prices high and lets you sell out first (the section 2 trap). When he expects a weak one, he undercuts you. He sometimes passes on an offer just to keep cash for a better one. <em>Built:</em> he reads how often you buy, and whether you price as a markup on wholesale or as a share of retail (whichever you follow more consistently). He weighs both cases, you stocking each offer or not, checks restocking in strong markets, ranks offers by expected return, keeps cash back before Holiday, and keeps leftovers only when next season's forecast says they will sell.</td></tr>
+        </tbody>
+      </table>
+      <p class="small mb-0"><b>Reactions:</b> a grin and a cash-register "ka-ching" when he sells out, a shrug when he clears stock, and a short line in the season report, for example <em>"Thanks for leaving me those Holiday shoppers!"</em></p>
+    </div>
+  </div>
+
+  <!-- 6. Scoring -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">6</span>Money, scoring and the business report card</div>
+      <div class="row">
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li><b>Cash</b> goes down when you accept an offer and comes back as sales are made. Money taken during a season can't be spent until the next season's offers. Both stores' capital is always shown.</li>
+            <li><b>Losses</b> from theft, damage and forced liquidations are listed in every season report and in the report card.</li>
+            <li><b>Net worth</b> = cash + kept stock valued at its clearance price (40% of wholesale). Valuing stock this low makes over-buying show up in the score.</li>
+            <li><b>ROI</b> = (net worth − $1,000,000) ÷ $1,000,000, shown after every season for both stores.</li>
+            <li><b>Going broke:</b> if your cash can't pay the season's fixed costs, the liquidator clears your stock to pay them; if that still isn't enough, the game ends.</li>
+            <li>No loans or interest in version 1.</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li><b>Report card</b> at the end: ROI, gross margin %, sell-through %, stock turns, offers accepted and passed, the share of shared offers where you were cheaper, and how close the Price Tester's forecasts were to the real sales.</li>
+            <li><b>Best and worst deals</b>, with a one-line "what happened" for each.</li>
+            <li><b>Grades</b> (tuned in Phase 4), by <b>return a year</b>, so 1-, 2- and 3-year games are graded alike: 🥇 Tycoon (15% a year or more), 🥈 Merchant (6% or more), 🥉 Shopkeeper (above 0), 📉 "Back to business school" (a loss). The first guesses (40% / 15% / 0% over the whole game) were out of reach in practice.</li>
+            <li><b>Saved:</b> best ROI per level and length, games won against Willy, and a game in progress (resume after a reload).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Reuse -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">7</span>What is reused, and what is new</div>
+      <div class="row">
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li><span class="reuse">SAMPLE-APP</span> The purchase rule (<code>0.12 + 0.55 × discount + tier bonus</code>, capped at 0.85) and the "sum of probabilities = expected buyers" method of the Profit Simulator.</li>
+            <li><span class="reuse">SAMPLE-APP</span> Categories, retail price ranges, margins, tiers, channels and season names from <code>generate_data.py</code>.</li>
+            <li><span class="reuse">SAMPLE-APP</span> The Profit Simulator's layout (3 scenarios by default, up to 5, a Recommended row, an out-of-range warning, a profit bar chart) and the walnut, brass and cream colours of its pages.</li>
+            <li><span class="reuse">SAMPLE-APP</span> The idea of a model "era": the forecaster is retrained each season, and its version and accuracy are shown.</li>
+            <li><span class="reuse">GAMES</span> The <code>sim</code> / <code>game-ui</code> split (no DOM in <code>sim</code>, so whole games can be played in Node), seeded random numbers, menus and saving from the earlier games; Willy from Golf; the player portraits (<code>AVATARS</code>) from Billiards.</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li><span class="new">NEW</span> A competitor: two stores sharing one market, with cheapest-first shoppers and sell-outs.</li>
+            <li><span class="new">NEW</span> Stock limits: the app assumes it can sell to every buyer, but the game caps sales at the units bought and handles leftovers.</li>
+            <li><span class="new">NEW</span> Hidden economy, fashions and news headlines; a forecast band from trial seasons.</li>
+            <li><span class="new">NEW</span> Cash flow, overheads, clearance, net worth and ROI.</li>
+            <li><span class="new">NEW</span> No Python, Flask, scikit-learn or MLflow when playing: the whole game runs in the browser on GitHub Pages. The app's model was trained on this same purchase rule, so the rule is used directly instead of loading the trained model.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Technical -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">8</span>Deliverables and technical design</div>
+      <div class="row g-3">
+        <div class="col-lg-5">
+<pre class="tree">GAMES/
+├── GAME-8-Profit/
+│   ├── profit.html        <span class="c">the game (one file)</span>
+│   └── P-PAD/             <span class="c">git-ignored</span>
+│       └── tests/         <span class="c">Node + headless Chrome</span>
+├── info/
+│   ├── PROFIT-GAME-PLAN.html   <span class="c">this page</span>
+│   └── HOW-PROFIT-WORKS.html   <span class="c">Phase 6</span>
+└── index.html             <span class="c">Game 8 card</span></pre>
+        </div>
+        <div class="col-lg-7">
+          <ul class="small mb-0">
+            <li><b><code>&lt;script id="sim"&gt;</code></b> has no DOM code: the seeded random numbers, the catalogue, the offer generator, the town, economy, fashion and news, the season's sales (<code>runSeason</code>), settlement, leftovers, ROI, the forecaster and Price Tester (<code>priceTest</code>), and Willy's brain (<code>willyDecide</code>, with levels in <code>LEVELS</code>). A whole game can be played in Node.</li>
+            <li><b><code>&lt;script id="game-ui"&gt;</code></b>: the title screen, player choice, news sheet, offer card, tool tabs and charts (drawn by hand on canvas, with no chart library), the reveal, the street and store animation, reports, Willy, sounds and saving.</li>
+            <li>The game state is one plain object (seed, season, both stores' cash, stock, prices and history), so saving and loading is <code>JSON</code>, and any test can rebuild any moment of a game.</li>
+            <li>Both stores' choices go to <code>runSeason</code> together, so Willy can't see yours, and the tests can check that.</li>
+            <li>Money is kept in whole cents to avoid rounding drift.</li>
+            <li>Saves go under <code>profit.save.v1</code>, wrapped in try/catch so a private window still plays.</li>
+            <li>Works from <code>file:///</code> and from GitHub Pages; no library and no network.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Phases -->
+  <h2 class="h5 fw-bold mt-4 mb-3">9. Build phases</h2>
+
+  <div class="card shadow-sm step-card phase mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">1</span>The market engine (Practice)</div>
+      <ul class="small">
+        <li>The <code>sim</code> script: seeded random numbers, catalogue, offers, town, economy, fashion, the purchase rule and <code>runSeason</code> for two stores with cheapest-first shoppers and sell-outs.</li>
+        <li>A plain <b>Practice</b> page: one offer, set your price and Willy's price by hand, run the season and see who sold what. Capital counters for both stores carry over from season to season, with overheads.</li>
+        <li>Theft, damage, break-ins and burst pipes; the one-year rule (<code>endOfSeason</code>), ready for kept stock in Phase 2.</li>
+        <li>Customer ratings, announced economy, restocking with lead times, the retail numbers (<code>metrics</code>), the explained verdict (<code>explain</code>, <code>review</code>), the market's history (<code>marketHistory</code>, <code>seasonEffects</code>) and the Analysis section on the Practice page.</li>
+        <li>Tune the season, economy and purchase-rule numbers.</li>
+      </ul>
+      <div class="accept"><b>Done when:</b> Node tests show that the section 2 example comes out both ways (Willy wins a strong season, the cheaper store wins a weak one); that the best price is not always the lowest or the highest; that the same seed gives the same season; and that no store ever sells more than it has.</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p2 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">2</span>The full game with a stand-in Willy</div>
+      <ul class="small">
+        <li>Seasons, news, three offers, Accept/Pass, the price slider, the sealed reveal, season reports, Clear/Keep leftovers, overheads, going broke, the final scoreboard and ROI.</li>
+        <li>A simple stand-in Willy (the Easy level) to play against.</li>
+        <li>Length menu (1, 2, 3 years); save and resume.</li>
+      </ul>
+      <div class="accept"><b>Done when:</b> a whole game can be played from the title to the scoreboard; the cash, stock and ROI always add up (checked after every season in Node over 1,000 random games); and a reload in the middle of a game resumes at the same point.</div>
+      <div class="accept mt-2"><b>Built 28 Nov 2026.</b> The game has these screens, in order:
+        <ul class="mb-1">
+          <li>Title: choose your shopkeeper (the 10 Billiards portraits) and the game length (1, 2 or 3 years).</li>
+          <li>The Furniture Gazette: the economy, the season's usual best sellers, last season's style report, and your kept stock with its prices.</li>
+          <li>Three offers, decided one at a time: accept or pass, price, restocking, and the cash left.</li>
+          <li>The sealed reveal.</li>
+          <li>The season playing out.</li>
+          <li>The report: each product with what happened, why, and "Decision or luck?"; the one-year rule; clear or keep for each leftover.</li>
+          <li>The end: both net worths, the grade, why, and a report card with best and worst deals.</li>
+        </ul>
+        The game is saved after every step. Node results:
+        <ul class="mb-0">
+          <li>1,000 random games balanced to the cent after every season.</li>
+          <li>A save and reload changed nothing.</li>
+          <li>Willy's choices never depended on yours.</li>
+          <li>A skilled player beat the stand-in Willy in 30 out of 30 two-year games, averaging +27% ROI.</li>
+          <li>Passing on everything ends at −12% (the overheads), and buying everything at retail ends at −51%.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p3 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">3</span>The analytics tools</div>
+      <ul class="small">
+        <li>Price Tester (with the band, the Recommended row and the warnings), Store Dashboard, Season Calendar, Market History, Compare Seasons, Sales Ledger and the Forecast Model tab, as in section 4.</li>
+        <li>The forecaster that learns from past seasons and the news.</li>
+        <li>Hand-drawn charts.</li>
+      </ul>
+      <div class="accept"><b>Done when:</b> a Node "tool player" that always picks the Price Tester's recommended price and accepts only offers it expects to profit on beats a "fixed 1.4× markup" player in at least 70% of 500 games against Easy Willy; and the forecaster's average error in season 8 is clearly smaller than in season 1.</div>
+      <div class="accept mt-2"><b>Built 28 Nov 2026.</b>
+        <ul class="mb-1">
+          <li>The <b>Price Tester</b> sits under each offer. It shows the forecast as a sum (units × popularity × season × economy × fashion), takes up to 5 prices and your guess of Willy's price, and gives a Recommended row, ⚠ outside past prices, a 10–90% band, and a "Use" button for each price.</li>
+          <li>New Analysis tabs: <b>Dashboard</b>, <b>Season calendar</b>, <b>Market history</b>, <b>Compare seasons</b>, <b>Sales ledger</b> and <b>Forecast model</b> (version, how it improved as data came in, how wrong it was in this game, what drives demand).</li>
+        </ul>
+        Node results:
+        <ul class="mb-1">
+          <li>The tool player beat the fixed-markup player in <b>100 out of 100</b> two-year games (average ROI +9.3% against −25.5%).</li>
+          <li>The real average profit fell inside the tester's 10–90% band for 39 of 40 offers, and was on average 4.6% of the lot's cost away from its forecast.</li>
+          <li>The forecaster's error falls from 15–37% with 1–3 seasons of data, before it has seen every time of year, to about 10% at the start of a game (8 seasons) and 8.5% two years in (16 seasons).</li>
+        </ul>
+        That last step is smaller than the plan hoped: what's left is luck (±10%) and how fashion moves, which no model can know. So the Forecast model tab shows the whole learning curve, from the first season of data.</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p4 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">4</span>Willy's brain: Easy, Normal, Sharp</div>
+      <ul class="small">
+        <li><code>willyDecide</code> for the three levels in the Willy section, with Sharp reading the player's habits.</li>
+        <li>Tune the levels and the grades.</li>
+      </ul>
+      <div class="accept"><b>Done when:</b> in Node, level against level over 500 seeds, Sharp beats Normal and Normal beats Easy most of the time; the "tool player" from Phase 3 wins about 70% against Easy, about 50% against Normal and about 35% against Sharp; and Willy never sees the player's choice before making his own.</div>
+      <div class="accept mt-2"><b>Built 28 Nov 2026.</b> Willy's level is chosen on the title screen. A "Willy is thinking…" pause covers his 0.3–1 second of work each season, and best scores are kept per level.
+        <p class="mb-1 mt-1"><b>Final results on games not used for tuning</b> (32 two-year games each). The benchmark is a "careful player" who uses the Price Tester the way a person would: reads Willy's usual price from the reveals, tests five prices, and buys when the best average beats 5% of the cost.</p>
+        <table class="table table-sm table-bordered plan mb-2">
+          <thead><tr><th>Matchup</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Normal vs Easy</td><td>Normal wins 32 of 32</td></tr>
+            <tr><td>Sharp vs Easy</td><td>Sharp wins 26 of 32</td></tr>
+            <tr><td>Sharp vs Normal</td><td>Sharp wins 24 of 32</td></tr>
+            <tr><td>Careful player vs Easy</td><td>wins 32 of 32</td></tr>
+            <tr><td>Careful player vs Normal</td><td>wins 20 of 32 (63%)</td></tr>
+            <tr><td>Careful player vs Sharp</td><td>wins 10 of 32 (31%)</td></tr>
+          </tbody>
+        </table>
+        <p class="mb-1">Willy never sees your choices or any hidden truth (the real popularity, this season's fashion). That is tested.</p>
+        <p class="mb-1"><b>Lessons from tuning:</b></p>
+        <ul class="mb-0">
+          <li>16-game samples mislead: the same settings gave 1 of 16 and 8 of 16.</li>
+          <li>Easy prices as a markup on wholesale, so a guess based on share of retail was badly wrong.</li>
+          <li>A cautious Willy loses to Easy, who earns well when nobody competes. So levels are weakened by making them rougher, not more cautious.</li>
+          <li>Two careful stores get into price wars and both lose a little: realistic.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p5 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">5</span>Look, sound and phones</div>
+      <ul class="small">
+        <li>The two shop fronts on a street, shoppers walking in, shelves emptying, the day counter, "SOLD OUT" signs.</li>
+        <li>Willy drawn in code with his reactions; the player's portrait.</li>
+        <li>Sounds: till "ka-ching", door bell, envelope reveal, end-of-game fanfare (made in code with WebAudio, with a mute button).</li>
+        <li>Phone layouts (upright and sideways), with the tools as a sheet that slides up; text never too small to read.</li>
+      </ul>
+      <div class="accept"><b>Done when:</b> the game plays well on a real phone held both ways (tested by the owner), and headless Chrome checks at common phone sizes show no overlaps and no sideways scrolling.</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p6 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">6</span>Portal card and "How it works"</div>
+      <ul class="small">
+        <li>A "Game 8: Profit" card in <code>GAMES/index.html</code> with Play, Plan and How it works buttons.</li>
+        <li><code>info/HOW-PROFIT-WORKS.html</code>: hands-on demos (move a price slider and watch the expected buyers; the section 2 example with a demand slider showing where the winner flips; how the forecast band narrows season by season), how the tools come from the Sales Analytics app, how Willy thinks, and a dated timeline.</li>
+        <li>Add the game to the table in <code>CLAUDE.md</code>.</li>
+      </ul>
+      <div class="accept"><b>Done when:</b> the game opens from the portal, and the explainer links back to the game and the portal.</div>
+    </div>
+  </div>
+
+  <!-- 10. Tests -->
+  <div class="card shadow-sm step-card mb-3 mt-4">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">10</span>Test checklist</div>
+      <div class="row">
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li>Opens from <code>file:///</code> in Chrome, Edge and Firefox with no console errors.</li>
+            <li>The same seed and the same choices always give the same game.</li>
+            <li>No store sells more units than it holds, and no shopper buys twice.</li>
+            <li>Cash + stock + money spent and taken always balance to the cent after every season.</li>
+            <li>An offer can't be accepted without the cash for it.</li>
+            <li>The section 2 example gives the results shown in section 2 when its demand is set by hand.</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li>The Price Tester's expected profit matches the average of many real seasons within its band when the truth is known.</li>
+            <li>Willy's decisions don't change when the player's choices for the same offer change (sealed bids).</li>
+            <li>Leaving mid-game and coming back resumes at the same offer with the same news.</li>
+            <li>The game still works in a private window (saving blocked).</li>
+            <li>Phone sizes: nothing overlaps, no sideways scrolling, buttons big enough to tap.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Decisions -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">11</span>Decisions (agreed 28 Nov 2026)</div>
+      <ol class="small mb-0">
+        <li><b>Game length.</b> 2 years (8 seasons, 24 offers) by default, with 1 year and 3 years in the menu.</li>
+        <li><b>Quantity.</b> Each offer is taken as made: all the units or none, as in the owner's example.</li>
+        <li><b>Always sealed.</b> You and Willy decide at the same time without seeing each other's choice; both are revealed together.</li>
+        <li><b>Products.</b> Furniture only in version 1 (the sample app's five categories, so the tools match the app), but the catalogue is built so that other retail lines (electronics, toys, clothing) can be added later. Each category's data (retail range, margins, season pattern, base demand, product names and pictures) lives in one <code>CATEGORIES</code> table in the <code>sim</code> script, and no other code names a category, so a new line is a new table entry.</li>
+        <li><b>Leftover stock.</b> The player chooses Clear (40% of wholesale now) or Keep (3% storage a season); everything is cleared when the game ends.</li>
+        <li><b>Tools are free.</b> All the analytics tools are free to use in version 1; no paid research.</li>
+        <li><b>The model runs in JavaScript.</b> The app's purchase rule and forecasting are rewritten in the game, so it runs on GitHub Pages with no server. The Flask app is not called.</li>
+        <li><b>Willy</b> is the same Willy as in Golf, now a shopkeeper with a blue apron.</li>
+        <li><b>The player</b> chooses one of the 10 Billiards portraits, and the store is named after them ("Maya's Furniture").</li>
+        <li><b>Overheads.</b> $15,000 a season for each store, no loans; the grade bands in section 6 are tuned in Phase 4. <em>Replaced on 29 Nov 2026 by the running costs below.</em></li>
+        <li><b>Capital counters</b> (added 28 Nov 2026): both stores' capital is always on screen, with last season's change and the total return, so the cost of passing is visible.</li>
+        <li><b>Theft and damage</b> (added 28 Nov 2026): small losses every season at rates set per category, plus rare break-ins and burst pipes at one store at a time.</li>
+        <li><b>The one-year rule</b> (added 28 Nov 2026): stock still unsold 4 seasons after it was bought is forced into liquidation at 25% of wholesale (choosing to Clear pays 40%).</li>
+        <li><b>Skill, not luck</b> (added 28 Nov 2026): a player who knows retail should win most of the time. So popularity is shown as a customer rating, the economy is announced, fashion moves slowly, and pure luck is only ±10% of shoppers (section ★).</li>
+        <li><b>Analysis section</b> (added 28 Nov 2026): 2 years of market history before the game, growing as you play: demand by season, price and buyers, economy and fashion, past seasons, your books, turnover explained.</li>
+        <li><b>Restocking and turnover</b> (added 28 Nov 2026): a reorder point and up to 3 restocks per offer, the supplier's lead time on every offer, takings usable during the season, and money turns, inventory turnover, days of stock and GMROI in every report.</li>
+        <li><b>Bigger offers</b> (changed 28 Nov 2026, Phase 2): lots of $20,000–$300,000 (up to 1,000 units) instead of $5,000–$150,000, so the million is really put to work and choosing which offers to take matters.</li>
+        <li><b>One product, one market</b> (28 Nov 2026, Phase 2): a season's three offers are always different products, and never the same as stock either store is keeping.</li>
+        <li><b>Willy's levels</b> (Phase 4, 28 Nov 2026): Easy is the Phase 2 stand-in. Normal plays like a careful player with the Price Tester, an even match. Sharp is the full brain: hard, beaten about one game in three by a careful player. Grades go by return a year.</li>
+        <li><b>Fixed and variable costs</b> (29 Nov 2026, the owner's request): fixed costs of $250,000 a year ($62,500 a season: rent, utilities, upkeep, property tax, insurance, skeleton staff), and variable costs chosen each season: extra staff, advertising and lasting upgrades (section 3). The market was made about two-thirds bigger (2 to 4 shoppers per unit instead of 1.2 to 2.4) so a well-run store can carry the costs. Questions answered: $250,000 a year (not a season), the $250,000 is the fixed cost alone, and all three kinds of variable spending. <em>Tested 29 Nov 2026</em> (32 fresh two-year games per matchup): Normal beats Easy 31/32, Sharp beats Easy 32/32 and Normal 31/32; a careful player beats Easy 31/32, wins 14/32 (44%) against Normal and 6/32 (19%) against Sharp. Easy Willy now loses about 40% over two years, and a careful player makes about 6% a year. In 16-game probes, skeleton staff only cost about $150,000 over two years (shoppers walk out on busy days), extra staff paid best and full staff was overkill; $10,000 of advertising paid but $25,000 or more did not; each upgrade roughly breaks even in a 2-year game and pays in a 3-year one.</li>
+        <li><b>An explained verdict</b> (added 28 Nov 2026): every result says why (market, price, sell-through, turnover, losses) and whether it was decision or luck (24 replays of the same season).</li>
+      </ol>
+      <p class="small mt-2 mb-0"><b>Genre, not a copy.</b> Profit is an original trading and pricing game. It uses familiar business ideas (wholesale, markup, demand, clearance), but its town, products, characters, art and sounds are its own.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="text-white py-4 mt-5">
+  <div class="container text-center small">AI Games Portal · Profit plan · <a href="GOLF-PLAN.html">⛳ Golf plan</a> · <a href="BILLIARDS-GAME-PLAN.html">🎱 Billiards plan</a> · <a href="SNOOKER-GAME-PLAN.html">🔴 Snooker plan</a> · <a href="PLAY-WITH-A-FRIEND.html">🤝 Play with a friend plan</a> · <a href="../index.html">🏠 Games Home</a></div>
+</footer>
+
+</body>
+</html>

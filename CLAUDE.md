@@ -116,6 +116,105 @@ covers Billiards with a friend only. Its demos copy numbers from `online.js` and
 100 ms, the watcher's easing `dt * 14`, GRACE 30 s, the 0.25 s slide, MAX_DATA, MAX_LIVE, the code letters); change
 them there too if those change, and add Snooker to it when Phase 4 is done.
 
+**Game 8: Profit (`GAME-8-Profit/`, planned 28 Nov 2026).** A retail business game against Willy (the Golf
+character as a rival shopkeeper): $1,000,000 start, offers to Accept or Pass, set a selling price, cheapest-first
+shoppers with sell-outs, highest ROI wins. Plan: `info/PROFIT-GAME-PLAN.html`, whose decisions (section 11) were
+agreed 28 Nov 2026: 2 years (8 seasons, 3 offers each) by default (1 and 3 years in the menu), whole offers only,
+always-sealed choices, furniture only for now but every category in one `CATEGORIES` table so other retail lines can
+be added later, Clear or Keep leftovers, free tools, everything in JavaScript (no Flask), Golf's Willy as the
+shopkeeper, the 10 Billiards portraits for the player, $15,000 overheads a season (replaced on 29 Nov 2026 by fixed and variable running costs, below) and no loans.
+Phase 1 (the market engine and the Practice page)
+is done (28 Nov 2026). Tests are in `GAME-8-Profit/P-PAD/tests/` (git-ignored): `node phase1.test.js ../../profit.html`,
+and `node cdp.js practice.js` (headless Chrome; W, H, DPR, MOBILE, NAME for phone sizes). The plan's section 2
+example quotes the engine's real results; rerun phase1 and update it if the purchase rule or demand numbers change.
+Its tools are rebuilt in JavaScript from the owner's Sales Analytics app
+(`C:\Daya\RAGchamp\MLFLOW-SRC-CD\SAMPLE-APP`: Profit Simulator, Dashboard, History, Compare, Raw Data, Retrain); the
+purchase rule and data shapes come from its `data/generate_data.py` and `app/services/profit_simulator_service.py`.
+`profit.html` has the usual split: a `sim` script (`makePSIM()`, no DOM) and a `game-ui` script; no library. Money is
+whole cents. Every random thing has its own seeded stream (`stream(seed, ...keys)`), so the shoppers for an offer
+never depend on what either store chose. The purchase rule is the app's `0.12 + 0.55 x discount + tier bonus` (cap
+0.85) plus `KEEN` 0.30 for shoppers already looking, falling faster above retail (`ABOVE`); shoppers try the cheaper
+store first (`sellOffer`). Categories live only in `CATEGORIES`, with each one's `theft` and `damage` rates per unit
+per season; rare `EVENTS` (break-in, burst pipe) hit one store at a time (`lossesFor`, its own stream per store).
+Added 28 Nov 2026 at the owner's request: capital counters for both stores on screen (passing still costs the
+`OVERHEAD`), theft and damage, and the one-year rule: stock unsold `MAX_AGE` (4) seasons after it was bought is
+forced out at `FORCED` (25%) of wholesale (`endOfSeason`; Clear pays `CLEAR`, 40%), so sitting on cash is sometimes
+the right play.
+**Skill, not luck (owner's aim, 28 Nov 2026):** a player who understands retail and reads the market should win most
+of the time. So popularity is shown as a customer rating (`ratingOf` / `appealOf`), the economy is announced
+(`worldAt(...).confidence`), fashion moves slowly (`FASHION.step`), and `LUCK` is only ±10%. The market has `HIST` (8)
+seasons of history before the game (`marketHistory`, `seasonEffects`; game season s is world season s + HIST),
+shown in the Analysis section. Restocking: each offer has a `lead` time; a store sets `restocks` and `reorderAt`,
+pays for each lot when ordering, and gets takings as each sale is made (`sellOffer` runs day by day). `metrics` gives
+sell-through, gross margin, money turns (the owner's turnover point: cost of goods sold / money in the lot),
+inventory turnover, days of stock and GMROI. Every verdict is explained (`explain`) with "decision or luck?"
+(`review`: `REPLAYS` replays of the same season). Keep these readable signals if the market is retuned: phase1
+test 11 checks that a fundamentals player wins at least 80% of whole games against simple rivals.
+**Phase 2 (the whole game, 28 Nov 2026) is done.** The game is one plain object driven by the sim: `newGame`,
+`beginSeason` (world, 3 distinct offers, Willy's sealed `willyChoices`), `playSeason` (pays for lots, then runs every
+market (the offers and each kept product) side by side with `makeMarket`, one shared wallet per store, and applies
+the one-year rule), `settleSeason` (Clear / Keep, storage, overheads, going broke, the season's `log` record),
+`finishGame` / `reportCard`. Phase 2's Willy was the Easy stand-in (`WILLY_EASY`); Phase 4 added the levels (`willyChoices` now calls `brainChoices`). Offers are
+$20k–$300k (`INVEST`, raised in Phase 2 so the million is put to work). `game-ui` has the title (player choice:
+the Billiards `AVATARS` and `drawFace`, copied), the game screens, Practice (`?practice`) and the shared Analysis.
+Saves are under `profit.save.v1` (the game in progress, best ROI per length, games played and won). Tests:
+`node phase2.test.js ../../profit.html` (1,000 random games balanced to the cent, save/reload, sealed Willy, rules),
+`node cdp.js game.js` (a whole game through the screens, with a reload; W/H/DPR/MOBILE/NAME for phones), and the
+Practice ones (`practice.js`, `capital.js`, `analysis.js`).
+**Phase 3 (the analytics tools, 28 Nov 2026) is done.** In the sim: the forecaster `trainModel(seed, upto, own)`
+(season effects from every sales report so far, the town's from `marketHistory` plus the game's own from
+`ownRecords`; its spread `sd` comes from `backtest`, counting only seasons after every time of year has been seen),
+`forecastParts`, and the Price Tester `priceTest` (200 trial seasons per price, common random numbers, your restock
+settings, an optional rival price, Recommended, a 10–90% band, an "outside past prices" flag). `playSeason` keeps a
+compact sales `mix` (store × tier × channel) and the season log keeps what the tools need. In `game-ui`: the Price
+Tester card on each offer (`ptCache`, `modelNow`), and the Analysis tabs in `TABS` (Dashboard, Season calendar and
+Sales ledger are game-only). Tests: `node phase3.test.js ../../profit.html` (GAMES=n; the tool player against fixed
+markup, calibration, forecaster learning) and `node cdp.js tools.js`. Browser tests wait for screens with `waitFor`.
+**Phase 4 (Willy's brain, 28 Nov 2026) is done.** `LEVELS` in the sim: easy "Steady Willy" (the Phase 2 stand-in,
+unchanged), normal "Shopkeeper Willy" (`careful: true`: plays like a careful human with the Price Tester: guesses the
+other store's price from `habitsOf`, tests five prices, buys at 5%+ expected return, keeps 15% back, clears
+leftovers) and sharp "Tycoon Willy" (the full brain: weighs the other store stocking each offer or not, checks
+restocking in strong markets, ranks offers by expected return within a budget, keeps cash back before Holiday,
+keeps leftovers only if next season's forecast covers them, `keptPrice`). `brainChoices(g, k, level)` and
+`brainLeftovers` work for either store, so levels can play each other in tests. `habitsOf` reads how often a store
+buys and its price as a markup on wholesale or a share of retail, whichever it follows more consistently (Easy marks
+up wholesale, so a share-of-retail guess was badly wrong), blended with a cautious prior (`prior`). Willy is sealed:
+no player choices, no hidden truth (phase4 test 1). The level is `g.level` (title screen; `save.level`,
+`save.byLevel`, best per `level-years`). Grades go by return a year (`perYear`). `marketHistory` and `trainModel` are
+memoised (`remember`); `priceTest` reuses each trial's shoppers and losses across prices (`opts.shoppers` /
+`opts.losses` in `makeMarket`). Tuned over 48-game samples (16 games misleads: the same settings gave 1/16 or 8/16):
+a careful player wins about half against Normal (20/32 in the final test) and one in six to one in three against
+Sharp (5/32 in tuning, 10/32 in the final test on fresh games: any Sharp active enough to beat Easy reads the careful bot well); Normal beats Easy; Sharp beats both. A passive
+Willy loses to Easy (Easy earns well when nobody competes), so weaken levels by making them rougher, not more
+cautious. Retune with `p4probe.js` (SEED, N, PAIRS, NORMAL / SHARP env overrides; run several in
+parallel) if the market changes.
+**Running costs (29 Nov 2026, the owner's request).** The $15,000 overheads became **fixed costs of $62,500 a season**
+($250,000 a year: rent, utilities, upkeep, property tax, insurance, skeleton staff; `FIXED_COSTS` / `FIXED`, paid in
+`settleSeason`; `OVERHEAD` is kept as another name for `FIXED`) plus **variable costs** chosen each season on a new
+"Running the store" page between the offers and the reveal (`g.run[k] = { staff, ads, buy }`, paid as the season
+starts; `runPlan` drops what a store can't pay for: upgrades, then ads, then staff). Extra staff (`STAFF`: each level
+serves `cap` sales a day across all the store's markets via a shared `crew` in `makeMarket`, and cuts theft);
+advertising (`ADS`, `adBoost`: extra shoppers from the store's own stream who look at that store first); upgrades
+(`UPGRADES`: refit +4 points buy chance, security, warehouse, faster logistics; bought once, kept in `st.upgrades`,
+not part of net worth). A listing's kit (`kitOf`, `kitFor`) carries these into `makeMarket`, `priceTest` (`opts.kit`)
+and `review`. The market was made bigger to carry the costs (`APPEAL` 2.0–4.0, was 1.2–2.4). The player's tools are
+`staffingCheck` (sales a day, turned away, lost sales and margin per staff level; `best`), `adValue` and
+`upgradeValue` (from the store's own books); Willy uses the same tools (`brainRun`: Easy always extra staff; Normal
+rules of thumb; Sharp the tools). Saves from before this change (`g.v` 1) are not resumed. Tuning probe: `p5probe.js`
+(A, B, N, UP, ADS, STAFF, SUB env). Measured on 16-game samples: skeleton staff only cost about $150k over two years,
+extra staff paid best, full staff was overkill; $10k of advertising paid, $25k+ didn't; each upgrade roughly breaks
+even in a 2-year game and pays in a 3-year one. Final test (32 fresh games, phase4.test.js with both stores running their
+stores via `brainRun` / the test's `careRun`): Normal beats Easy 31/32, Sharp beats Easy 32/32 and Normal 31/32; a
+careful player beats Easy 31/32, Normal 14/32, Sharp 6/32. phase2's balance check includes staff, ads and upgrades;
+`game.js` and `tools.js` click through the Running the store page (`#rStaff`).
+**Profit and loss tab (29 Nov 2026, the owner's request).** Each season's log record has `rec.pl[k]` (`profitAndLoss`,
+from the store's state at the season's start, `g.pending.start`), set out the two ways of `HOW-TO-PLAY-PROFIT.html`
+sections 7 and 8 (the cash way and the accountant's way: gross margin, theft and damage, write-down of kept leftovers,
+write-back of kept stock coming in, loss on clearing, storage, running costs); `sumPL` adds up any run of seasons. The
+game-only Analysis tab "Profit and loss" (`plPane`) shows you and Willy side by side for seasons the player picks.
+`node pl.test.js ../../profit.html` checks both ways equal the net worth change to the cent (every season and range);
+`node cdp.js plshot.js` checks the tab (its Year 1 Holiday must match the guide's worked example, +$136,259).
+
 ## Abandoned: Geography game (22 Nov 2026)
 
 A Geography game was started on 22 Nov 2026: a plan and a poster-style world map (`WORLD-MAP.html` with its
@@ -132,3 +231,21 @@ no longer work from its new place, which is expected.
 - Do not recreate or refer to the Geography game.
 - Do not suggest geography-based games unless the owner asks for one again.
 - The name "Game 3" now belongs to Javelin.
+
+## Abandoned: Cornhole game (27 Nov 2026)
+
+A Cornhole game (Game 8, the American backyard bean-bag game against a computer player called Bob) was planned and
+its Phase 1 (Practice) was built on 27 Nov 2026. The owner then **scrapped the project**. It was moved out of the live
+site into `ABANDONED-IDEAS/`, as an archive only:
+
+- `ABANDONED-IDEAS/Cornhole-plan.html` (was `info/Cornhole-plan.html`)
+- `ABANDONED-IDEAS/GAME-8-Corn-Hole/cornhole.html` (was `GAME-8-Corn-Hole/cornhole.html`), with its
+  git-ignored test folder `C-PAD/` (Node and headless-Chrome tests, screenshots)
+
+They were never linked from the portal or committed. The plan's links (to `../index.html`, `../logo.svg`, the other
+plans and the game) no longer work from its new place, which is expected.
+
+- Do not recreate, restore or build on the Cornhole game, or refer to it, unless the owner asks.
+- The renames made for it (Marker as Bob, Kumar as Hari) applied to Cornhole only; Billiards and Snooker keep Marker
+  and Kumar.
+- The name "Game 8" is free again.
