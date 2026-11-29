@@ -242,7 +242,7 @@ template in `index.html` shows one for any game with `guide`) and `info/HOW-PROF
 `TIERS` and `CLEAR` from the `sim` script, and its `FLIP` (the plan's dining-set example at each market size) and `ERR`
 (the forecaster's typical error by season) are real engine results printed by `P-PAD/tests/explainer-data.js`; rerun
 it and paste the new numbers if the purchase rule, the market or the forecaster change. It also quotes the level test
-results; update them if Willy is retuned. The owner's `-plain-ver` copies are never committed.
+results; update them if Willy is retuned. The owner's `-plain-ver` copies were committed at the owner's request (29 Nov 2026); they are not linked.
 
 ## Abandoned: Geography game (22 Nov 2026)
 

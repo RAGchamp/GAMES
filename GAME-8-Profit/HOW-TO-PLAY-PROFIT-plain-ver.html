@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Play Profit</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{
+    --biz-blue:#0d6efd;
+    --biz-blue-light:#6ea8fe;
+    --biz-blue-dark:#084298;
+    --biz-yellow:#ffc107;
+    --biz-red:#dc3545;
+    --biz-green:#198754;
+    --biz-orange:#e8710a;
+    --nav-blue:#04264d;
+    --nav-yellow:#ffd60a;
+    --you:#1f6feb;
+    --willy:#b8312f;
+  }
+  body{ background:#f7f8fa; margin:0; }
+
+  /* Sticky top nav */
+  .topnav{
+    position:sticky; top:0; z-index:1030;
+    background:var(--nav-blue);
+    color:var(--nav-yellow);
+    padding:.9rem 1.5rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 .15rem .5rem rgba(0,0,0,.25);
+  }
+  .topnav .brand{ display:inline-flex; align-items:center; text-decoration:none; }
+  .topnav .brand-logo{ height:44px; width:auto; display:block; }
+  .topnav .tagline{
+    font-weight:600; font-size:1.05rem; color:var(--nav-yellow);
+    letter-spacing:.15em; word-spacing:.6em; font-style:italic;
+  }
+  @media (max-width:576px){
+    .topnav{ flex-direction:column; text-align:center; gap:.4rem; padding:.75rem 1rem; }
+  }
+
+  section[id]{ scroll-margin-top:84px; }
+  html{ scroll-behavior:smooth; }
+
+  .hero{
+    background:linear-gradient(120deg, var(--biz-blue-dark) 0%, var(--biz-blue) 55%, #3d8bfd 100%);
+    color:#fff;
+  }
+  .hero a{ color:#fff; }
+  .accent-blue{ border-left:5px solid var(--biz-blue); }
+  .accent-green{ border-left:5px solid var(--biz-green); }
+  .accent-red{ border-left:5px solid var(--biz-red); }
+  .accent-yellow{ border-left:5px solid var(--biz-yellow); }
+  .accent-orange{ border-left:5px solid var(--biz-orange); }
+
+  .section-title{
+    display:inline-flex; align-items:center; gap:.6rem;
+    padding-bottom:.4rem; border-bottom:3px solid var(--biz-blue);
+    margin-bottom:1.25rem;
+  }
+  .toc-num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.8rem; height:1.8rem; border-radius:50%;
+    background:var(--biz-yellow); color:#2b2b2b; font-weight:700; font-size:.85rem;
+    margin-right:.5rem; flex:none;
+  }
+  .toc-list a{ text-decoration:none; color:#212529; }
+  .toc-list a:hover{ color:var(--biz-blue); text-decoration:underline; }
+  .toc-item{ display:flex; align-items:center; padding:.4rem 0; }
+  .back-to-top{ font-size:.85rem; }
+  .color-key-dot{ width:.9rem; height:.9rem; border-radius:50%; display:inline-block; margin-right:.4rem; }
+  table thead th{ background:#eef3fb; }
+  .glossary-table thead th{ background:#04264d; color:#fff; }
+
+  /* Formula windows (the dark code-window look) */
+  .code-window{ background:#084298; border-radius:.5rem; overflow:hidden; margin:1rem 0 1.5rem; box-shadow:0 .25rem .75rem rgba(0,0,0,.3); }
+  .code-window .code-titlebar{
+    background:#323233; color:#cccccc; padding:.45rem .9rem; font-size:.8rem;
+    display:flex; align-items:center; gap:.4rem; font-family:'Segoe UI',Roboto,sans-serif;
+  }
+  .code-window .dot{ width:.7rem; height:.7rem; border-radius:50%; display:inline-block; }
+  .dot-red{ background:#ff5f56; } .dot-yellow{ background:#ffbd2e; } .dot-green{ background:#27c93f; }
+  .code-window .code-filename{ margin-left:.5rem; opacity:.85; }
+  .code-window pre{ margin:0; padding:1rem 1.25rem; background:#084298; overflow-x:auto; color:#fff; font-family:'Fira Code',Consolas,Monaco,monospace; font-size:.85rem; font-weight:700; white-space:pre; }
+
+  /* Step-by-step walkthrough boxes */
+  .step-box{
+    background:#e9ecef;
+    border-radius:.5rem;
+    overflow:hidden;
+    margin:0 0 1.25rem;
+    box-shadow:0 .15rem .5rem rgba(0,0,0,.12);
+  }
+  .step-box .step-bar{
+    background:var(--nav-blue);
+    color:#5BF527;
+    font-weight:700;
+    padding:.5rem 1.1rem;
+    font-size:.95rem;
+    letter-spacing:.02em;
+  }
+  .step-box .step-body{ padding:1rem 1.25rem; }
+  .step-box .step-body p:last-child, .step-box .step-body ul:last-child{ margin-bottom:0; }
+  .step-box .step-file{ font-family:'Fira Code',Consolas,Monaco,monospace; font-size:.8rem; margin-bottom:.7rem; }
+  .step-box .step-file mark{ background:var(--biz-yellow); color:#2b2b2b; padding:.15rem .5rem; border-radius:.25rem; font-weight:600; }
+  .step-box .step-file .arrow{ color:#6c757d; margin:0 .3rem; font-family:'Segoe UI',Roboto,sans-serif; }
+
+  /* Small mock-ups of the game's own screens */
+  .mock{ border:1px solid #ced4da; border-radius:.4rem; background:#fff; overflow:hidden; font-size:.82rem; }
+  .mock-nav{ background:#f1f3f5; border-bottom:1px solid #dee2e6; padding:.45rem .8rem; display:flex; flex-wrap:wrap; gap:.9rem; align-items:center; }
+  .mock-nav .brand{ font-weight:600; }
+  .mock-nav span{ color:#6c757d; }
+  .mock-body{ padding:.6rem .8rem; }
+  .mock .row2{ display:flex; justify-content:space-between; border-bottom:1px dashed #e9ecef; padding:.15rem 0; }
+  .mock .pill{ display:inline-block; border:1px solid #adb5bd; border-radius:.3rem; padding:.05rem .45rem; margin:.1rem .15rem .1rem 0; background:#fff; }
+  .mock .pill.on{ border-color:var(--you); background:#e3f2fd; font-weight:600; }
+  .mock .rec{ background:#d1e7dd; }
+  .callout-num{ display:inline-flex; align-items:center; justify-content:center; width:1.35rem; height:1.35rem; border-radius:50%; background:var(--biz-red); color:#fff; font-size:.72rem; font-weight:700; margin:0 .2rem; }
+
+  .flow{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:stretch; }
+  .flow .node{ flex:1 1 120px; background:#fff; border:1px solid #dee2e6; border-top:4px solid var(--biz-blue); border-radius:.4rem; padding:.55rem .6rem; font-size:.8rem; }
+  .flow .node b{ display:block; font-size:.85rem; }
+  .flow .node.you{ border-top-color:var(--biz-green); }
+  .flow .node.game{ border-top-color:var(--biz-blue); }
+  .flow .node.money{ border-top-color:var(--biz-orange); }
+  .flow .arrow{ align-self:center; color:#6c757d; font-weight:700; }
+  .who{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:#6c757d; }
+
+  .tbl-mini td, .tbl-mini th{ padding:.2rem .45rem; }
+  .num{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.total td{ font-weight:700; border-top:2px solid #212529; }
+  tr.sub td{ font-weight:600; background:#f8f9fa; }
+  .pos{ color:var(--biz-green); font-weight:600; }
+  .neg{ color:var(--biz-red); font-weight:600; }
+  .you-c{ color:var(--you); font-weight:600; }
+  .willy-c{ color:var(--willy); font-weight:600; }
+
+  footer{ background:var(--nav-blue); }
+  footer a{ color:#fff; }
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP NAV -->
+<div class="topnav">
+  <a class="brand" href="../index.html"><img class="brand-logo" src="../logo.svg" alt="RAG Champ"></a>
+  <div class="tagline">PROFIT · A RETAIL BUSINESS GAME</div>
+</div>
+
+<!-- HERO -->
+<header class="hero py-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-9">
+        <span class="badge rounded-pill bg-warning text-dark mb-3">Game 8 · Profit · How to play</span>
+        <h1 class="display-6 fw-bold">How to Play Profit</h1>
+        <p class="lead mb-0">You and Willy each own a furniture store on the same street, and each starts with <strong>$1,000,000</strong>. Every season the wholesalers make the same three offers to both of you. You decide what to buy, what to charge, how to staff and advertise the store, and what to do with what doesn't sell. After 1, 2 or 3 years, the store with the higher <strong>net worth</strong> wins. This page goes through the game step by step, shows how to use every tool to make informed decisions, and works through exactly how a season's <strong>net profit</strong> is calculated once all the costs are taken out.</p>
+        <p class="mt-3 mb-0"><a class="btn btn-warning fw-semibold" href="profit.html">▶ Play Profit</a> <a class="btn btn-outline-light ms-2" href="../info/PROFIT-GAME-PLAN.html">The build plan</a></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container my-5">
+
+  <!-- COLOR KEY -->
+  <div class="mb-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body py-3">
+        <div class="row g-2 small text-center text-md-start">
+          <div class="col-6 col-md"><span class="color-key-dot" style="background:var(--biz-blue);"></span>Blue: how the game works</div>
+          <div class="col-6 col-md"><span class="color-key-dot" style="background:var(--biz-green);"></span>Green: what you do / tips</div>
+          <div class="col-6 col-md"><span class="color-key-dot" style="background:var(--biz-yellow);"></span>Yellow: definitions &amp; formulas</div>
+          <div class="col-6 col-md"><span class="color-key-dot" style="background:var(--biz-orange);"></span>Orange: money / worked example</div>
+          <div class="col-12 col-md"><span class="color-key-dot" style="background:var(--biz-red);"></span>Red: watch out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <section id="toc" class="mb-5">
+    <h2 class="section-title">Table of Contents</h2>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="row toc-list">
+          <div class="col-md-6">
+            <div class="toc-item"><span class="toc-num">1</span><a href="#goal">The Goal and How You Are Scored</a></div>
+            <div class="toc-item"><span class="toc-num">2</span><a href="#season">A Season at a Glance</a></div>
+            <div class="toc-item"><span class="toc-num">3</span><a href="#market">How the Market Works (what decides your sales)</a></div>
+            <div class="toc-item"><span class="toc-num">4</span><a href="#steps">Step by Step: Playing a Season</a></div>
+            <div class="toc-item"><span class="toc-num">5</span><a href="#tools">The Tools and How to Use Them</a></div>
+            <div class="toc-item"><span class="toc-num">6</span><a href="#running">Running the Store: Fixed and Variable Costs</a></div>
+          </div>
+          <div class="col-md-6">
+            <div class="toc-item"><span class="toc-num">7</span><a href="#profit">How a Season's Net Profit Is Calculated</a></div>
+            <div class="toc-item"><span class="toc-num">8</span><a href="#example">Worked Example: One Real Season, to the Dollar</a></div>
+            <div class="toc-item"><span class="toc-num">9</span><a href="#numbers">The Retail Numbers in Every Report</a></div>
+            <div class="toc-item"><span class="toc-num">10</span><a href="#willy">Willy: Easy, Normal and Sharp</a></div>
+            <div class="toc-item"><span class="toc-num">11</span><a href="#tips">A Winning Routine and Common Mistakes</a></div>
+            <div class="toc-item"><span class="toc-num">12</span><a href="#rules">Rules Reference and Glossary</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. GOAL -->
+  <section id="goal" class="mb-5">
+    <h2 class="section-title">1. The Goal and How You Are Scored</h2>
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <p>Profit is a strategy game about <strong>business sense</strong>, not luck. You run a furniture store with <strong>$1,000,000</strong> of working capital. Willy runs the store across the street with the same amount. You both see the same offers, the same news and the same market history. The difference is the decisions.</p>
+        <ul>
+          <li><strong>Length:</strong> 2 years (8 seasons) by default; 1 or 3 years in the menu. A year has four seasons: Winter, Spring, Summer and Holiday.</li>
+          <li><strong>Your score is your net worth:</strong> cash plus any stock you still hold, valued at what a liquidator would pay for it (40% of wholesale). Upgrades you've bought don't count: they're money spent.</li>
+          <li><strong>The winner</strong> is the store with the higher net worth after the last season. At the end, all remaining stock is cleared at 40%.</li>
+          <li><strong>Return (ROI)</strong> = (net worth − $1,000,000) ÷ $1,000,000. Your <strong>grade</strong> uses the return <em>per year</em>, so games of any length are graded alike.</li>
+        </ul>
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-0 tbl-mini">
+            <thead><tr><th>Grade</th><th>Return a year</th></tr></thead>
+            <tbody>
+              <tr><td>🥇 Tycoon</td><td>15% or more</td></tr>
+              <tr><td>🥈 Merchant</td><td>6% or more</td></tr>
+              <tr><td>🥉 Shopkeeper</td><td>above 0%</td></tr>
+              <tr><td>📉 Back to business school</td><td>a loss</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm accent-yellow">
+      <div class="card-body small">
+        <strong>Return a year</strong> is the compound rate: (1 + total return)<sup>1/years</sup> − 1. A 2-year game that ends at $1,210,000 is +21% in total and +10% a year (1.10 × 1.10 = 1.21): Merchant.
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 2. SEASON AT A GLANCE -->
+  <section id="season" class="mb-5">
+    <h2 class="section-title">2. A Season at a Glance</h2>
+    <div class="card shadow-sm accent-blue mb-3">
+      <div class="card-body">
+        <p>Every season goes through the same seven screens. Green steps are decisions, blue steps are the game working things out, and orange is where the money is settled.</p>
+        <div class="flow mb-2">
+          <div class="node game"><span class="who">Game</span><b>📰 News</b>Economy announced, what sells this time of year, last season's fashion.</div>
+          <div class="arrow">→</div>
+          <div class="node you"><span class="who">You</span><b>🛒 Three offers</b>Accept or pass, price, restocking. Price Tester on each.</div>
+          <div class="arrow">→</div>
+          <div class="node you"><span class="who">You</span><b>🏪 Running the store</b>Staff, advertising, upgrades.</div>
+          <div class="arrow">→</div>
+          <div class="node game"><span class="who">Game</span><b>✉️ Reveal</b>Your choices and Willy's, side by side.</div>
+          <div class="arrow">→</div>
+          <div class="node game"><span class="who">Game</span><b>🛍️ 90 days</b>Shoppers come, shelves empty, restocks arrive.</div>
+          <div class="arrow">→</div>
+          <div class="node money"><span class="who">Money</span><b>📊 Report</b>What happened and why; decision or luck?</div>
+          <div class="arrow">→</div>
+          <div class="node you"><span class="who">You</span><b>📦 Leftovers</b>Clear or keep, then the season's books close.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm accent-green">
+      <div class="card-body small">
+        <strong>Always sealed.</strong> Willy decides at the same time as you, in secret, and never sees your choices. What he can see is what you can see: the reveals of past seasons. So he learns your habits over time, and you can learn his.
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 3. THE MARKET -->
+  <section id="market" class="mb-5">
+    <h2 class="section-title">3. How the Market Works (what decides your sales)</h2>
+    <p>Understanding these rules is most of the game. Every one of them is visible to you through the news, the offer card and the Analysis section.</p>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>3.1 How many shoppers come for a product</h5>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">shoppers for one product in one season</span></div>
+<pre>shoppers = units offered
+         × popularity      (from the ★ customer rating: 2.0 to 4.0 shoppers per unit)
+         × season effect   (category × time of year, e.g. Outdoor in Summer ×1.6)
+         × economy         (Slump ×0.75, Steady ×1.00, Boom ×1.25; announced in the news)
+         × fashion         (the style's popularity, 0.6 to 1.5; moves slowly)
+         × luck            (±10% only)</pre>
+        </div>
+        <p class="small mb-2">Everything except luck can be estimated before you decide. The rating maps straight to popularity (★1 = 2.0, ★3 = 3.0, ★5 = 4.0 shoppers per unit, with a little noise). The economy is announced. Season effects come from the market's history. Fashion is only reported after a season, but it moves slowly and drifts back towards normal, so last season's reading is a good guide.</p>
+        <div class="table-responsive">
+          <table class="table table-bordered small tbl-mini mb-0">
+            <thead><tr><th>Category</th><th>Retail range</th><th class="num">Winter</th><th class="num">Spring</th><th class="num">Summer</th><th class="num">Holiday</th><th>Theft / damage a season</th></tr></thead>
+            <tbody>
+              <tr><td>🛋️ Sofas</td><td>$700–$2,400</td><td class="num">×0.9</td><td class="num">×1.2</td><td class="num">×0.8</td><td class="num">×1.2</td><td>0.3% / 1.5% per unit</td></tr>
+              <tr><td>🍽️ Dining</td><td>$500–$1,800</td><td class="num">×0.9</td><td class="num">×1.0</td><td class="num">×0.8</td><td class="num">×1.4</td><td>0.5% / 1.5%</td></tr>
+              <tr><td>🛏️ Bedroom</td><td>$600–$2,200</td><td class="num">×1.2</td><td class="num">×1.0</td><td class="num">×0.9</td><td class="num">×1.0</td><td>0.4% / 1.2%</td></tr>
+              <tr><td>⛱️ Outdoor</td><td>$300–$1,400</td><td class="num">×0.4</td><td class="num">×1.3</td><td class="num">×1.6</td><td class="num">×0.5</td><td>1.2% / 2.0%</td></tr>
+              <tr><td>🕯️ Decor</td><td>$40–$350</td><td class="num">×0.9</td><td class="num">×0.9</td><td class="num">×0.9</td><td class="num">×1.6</td><td>3.0% / 2.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small text-muted mt-1 mb-0">The season effects in this table are the game's true values. In the game you don't see them directly: you estimate them from the market history (the <em>Demand by season</em> tab), just as a real shop owner would.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>3.2 Whether a shopper buys: the purchase rule</h5>
+        <p class="small">Each shopper has a chance of buying that depends on your price compared with the suggested retail price. It's the rule from the Sales Analytics app this game is built on, plus a bonus for shoppers who are already looking for the product:</p>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">the chance one shopper buys</span></div>
+<pre>discount = (retail − your price) ÷ retail
+chance   = 0.12 + 0.30 (already looking) + 0.55 × discount + tier bonus     (capped at 85%)
+           above retail the chance falls faster: 0.90 × how far above
+tier bonus: Bronze 0 (half of shoppers), Silver +0.05 (35%), Gold +0.12 (15%)</pre>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered small tbl-mini mb-0">
+            <thead><tr><th>Your price</th><th class="num">80% of retail</th><th class="num">90%</th><th class="num">100% (retail)</th><th class="num">110%</th><th class="num">125%</th></tr></thead>
+            <tbody><tr><td>Average chance a shopper buys</td><td class="num">57%</td><td class="num">51%</td><td class="num">46%</td><td class="num">37%</td><td class="num">23%</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>3.3 Two stores, one street: who gets the shopper</h5>
+        <ul class="small mb-0">
+          <li>Shoppers go to the <strong>cheaper store first</strong>. If they don't buy there (or it's sold out), they cross the street and try the other one at its price.</li>
+          <li>Prices within <strong>3%</strong> of each other count as the same, and a coin toss decides where each shopper goes first.</li>
+          <li><strong>Advertising</strong> brings extra shoppers who go to <em>your</em> store first, whatever the prices (section 6).</li>
+          <li>Shoppers arrive at random over the <strong>90 days</strong> of the season. A store that sells out early has empty shelves for the rest of it, unless it restocks.</li>
+          <li>Your staff can only serve so many sales a day. On a busy day, a shopper who wants to buy when nobody is free walks out and tries Willy (section 6).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-yellow mb-4">
+      <div class="card-body small">
+        <h5>3.4 The key idea: thin market or strong market?</h5>
+        <p class="mb-2">Compare the <strong>buyers</strong> (shoppers × chance at your price) with the <strong>stock</strong> both stores bought.</p>
+        <ul class="mb-0">
+          <li><strong>Thin market</strong> (fewer buyers than stock): the cheaper store takes nearly every buyer and the dearer store is left holding stock. Price competition matters, so don't be the expensive one.</li>
+          <li><strong>Strong market</strong> (more buyers than stock): both stores sell out; the cheaper one just sells out sooner. Here a <em>higher</em> price earns more, and restocking turns the same money again.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-red">
+      <div class="card-body small">
+        <h5>3.5 Losses you can't avoid (but can reduce)</h5>
+        <ul class="mb-0">
+          <li><strong>Theft and damage:</strong> every unit on the shop floor has a small chance each season of being stolen or damaged beyond sale (see the table in 3.1). Small decor walks out of the door; big things get scratched.</li>
+          <li><strong>Break-ins</strong> (3% chance a season, taking 10–30% of the stock on the floor) and <strong>burst pipes</strong> (2%, damaging 10–40%) hit one store at a time.</li>
+          <li>Extra staff, the security system and the better warehouse all cut these losses (section 6).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 4. STEP BY STEP -->
+  <section id="steps" class="mb-5">
+    <h2 class="section-title">4. Step by Step: Playing a Season</h2>
+
+    <div class="step-box">
+      <div class="step-bar">Step 0 · <span class="step-title">The title screen</span></div>
+      <div class="step-body">
+        <ol class="small">
+          <li><strong>Choose your shopkeeper</strong> from 10 portraits; your store is named after them ("Maya's Furniture").</li>
+          <li><strong>Choose Willy's level:</strong> Easy (Steady Willy), Normal (Shopkeeper Willy) or Sharp (Tycoon Willy). See section 10.</li>
+          <li><strong>Choose the game length:</strong> 1, 2 or 3 years.</li>
+          <li>Press <strong>▶ New game</strong>. A game in progress is saved in your browser, and <strong>⏯ Resume</strong> picks it up later.</li>
+        </ol>
+        <p class="small mb-0"><strong>🧪 Practice</strong> is a sandbox: one offer at a time, you set both your price and Willy's, and you see who sold what. Use it to learn how price, demand and restocking interact before you play for real.</p>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 1 · <span class="step-title">📰 The Furniture Gazette (news)</span></div>
+      <div class="step-body">
+        <p class="small">The news is all true and all public:</p>
+        <ul class="small">
+          <li><strong>Consumer confidence and the economy</strong> (Slump, Steady or Boom). It tends to stay the same from one season to the next (70% of the time).</li>
+          <li><strong>The time of year</strong>, and which categories usually sell best and worst now.</li>
+          <li><strong>Last season's style report:</strong> the most and least wanted styles (Classic, Modern, Rustic, Coastal).</li>
+          <li>Whether Willy is sitting on stock from last season, and how your last season went.</li>
+        </ul>
+        <p class="small mb-0">If you kept stock last season, it is listed here with a <strong>price slider</strong> and how many seasons it has left before the one-year rule (section 12). Set its price, then press <strong>See this season's offers →</strong>.</p>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 2 · <span class="step-title">🛒 The three offers</span></div>
+      <div class="step-body">
+        <div class="row g-3">
+          <div class="col-lg-5">
+            <div class="mock">
+              <div class="mock-nav"><span class="brand">Offer 2 of 3</span><span>● ● ○</span></div>
+              <div class="mock-body">
+                <div style="font-size:1.6rem">🛏️</div>
+                <div class="fw-bold">Whitewashed bedroom set</div>
+                <div class="text-muted mb-1">Bedroom · Coastal style</div>
+                <div class="row2"><span>Wholesale price</span><b>$855</b></div>
+                <div class="row2"><span>Suggested retail</span><b>$1,230</b></div>
+                <div class="row2"><span>Units</span><b>94</b></div>
+                <div class="row2"><span>Investment</span><b>$80,370</b></div>
+                <div class="row2"><span>Customer rating</span><b>★★★☆☆ 3.2</b></div>
+                <div class="row2"><span>Restock lead time</span><b>45 days</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7 small">
+            <p>Each offer shows the product, its <strong>wholesale</strong> price (what you pay), the <strong>suggested retail</strong> price (the price shoppers expect), the <strong>units</strong> and the total <strong>investment</strong> (units × wholesale, $20,000 to $300,000), the <strong>customer rating</strong> and the supplier's <strong>restock lead time</strong> (15, 30, 45 or 60 days).</p>
+            <p>For each offer you decide:</p>
+            <ol>
+              <li><strong>Accept or Pass.</strong> Offers are all or nothing: you buy every unit or none. You can't accept an offer you can't afford (the game counts it as a pass).</li>
+              <li><strong>Your selling price</strong>, with a slider from the wholesale price up to 3 times it. Under the slider you see the chance a shopper buys at that price and your profit per unit.</li>
+              <li><strong>Restocking</strong> (optional): restock up to 1, 2 or 3 times, and the <strong>reorder point</strong>. When your stock falls to that many units, another full lot is ordered, paid for from your cash and the season's takings, and it arrives after the lead time.</li>
+            </ol>
+            <p class="mb-0">Below the offer is the <strong>🧮 Price Tester</strong> (section 5.2). The cash line shows what you'll have left after all the lots you've accepted.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 3 · <span class="step-title">🏪 Running the store</span></div>
+      <div class="step-body small">
+        <p>After the third offer comes the Running the store page. It lists your <strong>fixed costs</strong> ($62,500 a season, whatever you do) and lets you choose this season's <strong>variable costs</strong>: staff, advertising and upgrades. Each has a tool that estimates whether it pays. This is covered in full in section 6.</p>
+        <p class="mb-0">Your staff and advertising choices carry over to the next season until you change them, and upgrades last for the rest of the game.</p>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 4 · <span class="step-title">✉️ The reveal</span></div>
+      <div class="step-body small">
+        <p>Both stores' choices appear side by side: who took which offer, at what price, with what restocking, and how each store is being run (staff, advertising, upgrades). Kept stock from last season is listed too.</p>
+        <p class="mb-0"><strong>Read the reveal carefully.</strong> It tells you how Willy prices (a markup on wholesale, or a share of retail), how often he buys and how he runs his store. That's the information you'll use to guess his price next time. If you want to change something, <strong>← Change my choices</strong> goes back; once you press <strong>▶ Open the doors</strong>, the season plays.</p>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 5 · <span class="step-title">🛍️ The 90 days</span></div>
+      <div class="step-body small mb-0">
+        <p class="mb-0">A short animation shows each product's shelves at both stores emptying day by day, restocks arriving and "SOLD OUT" moments. Every product in the season is played side by side, and the two stores pay for restocks from one wallet each: the takings from one product can pay for another product's restock. <strong>Skip ⏭</strong> jumps to the results.</p>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 6 · <span class="step-title">📊 The season report</span></div>
+      <div class="step-body small">
+        <ul>
+          <li><strong>The headline:</strong> takings minus money spent on stock, for both stores.</li>
+          <li><strong>🏪 Running the store:</strong> each store's staff, how many shoppers walked out because nobody was free to serve them (and whether that actually cost sales), what the advertising brought in, and any upgrades bought.</li>
+          <li><strong>One panel per product</strong>, with:
+            <ul>
+              <li><em>What happened</em>, the real story of the season: <em>"Holiday demand for decor was strong (×1.58), the economy was steady, Modern style was in fashion (×1.08)… 3,136 shoppers came looking for this product…"</em></li>
+              <li><em>Why</em>, the logic behind the result: who was cheaper, thin or strong market, sell-through, gross margin, money turns, restocks, write-downs, theft and damage.</li>
+              <li>🎲 <em>Decision or luck?</em> (section 5.6).</li>
+            </ul></li>
+        </ul>
+        <p class="mb-0">Nothing in the report is luck dressed up as skill: every verdict is linked to a cause you could have seen beforehand.</p>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-bar">Step 7 · <span class="step-title">📦 Leftovers: clear or keep, then close the season</span></div>
+      <div class="step-body small">
+        <p>For each product with units left over, choose:</p>
+        <ul>
+          <li><strong>Clear:</strong> a liquidator buys it now at <strong>40% of wholesale</strong>.</li>
+          <li><strong>Keep:</strong> it goes back on sale next season. It pays <strong>3% of wholesale a unit in storage</strong> (1.5% with the better warehouse) and keeps facing theft and damage, and fashion may move against it.</li>
+        </ul>
+        <p class="mb-0">Then <strong>Close the season →</strong>. The game takes the fixed costs, settles the books, and Willy picks his choices for the next season ("Willy is thinking…"). After the last season comes the final scoreboard, the report card and your grade.</p>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 5. TOOLS -->
+  <section id="tools" class="mb-5">
+    <h2 class="section-title">5. The Tools and How to Use Them</h2>
+    <p>The tools are free and use only information you are allowed to know. They are rebuilt from the owner's Sales Analytics app (Profit Simulator, Dashboard, History, Compare, Raw Data, Retrain). This is what each one is for, and the question it answers.</p>
+
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered align-middle small bg-white">
+        <thead><tr><th>Decision</th><th>Tool to use</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Is this offer worth buying, and at what price?</td><td>🧮 Price Tester, the forecast line</td><td>Under every offer</td></tr>
+          <tr><td>What will Willy charge?</td><td>Past reveals; <em>Market history</em>, <em>Sales ledger</em></td><td>Reveal screen; Analysis</td></tr>
+          <tr><td>Is this a good season for this category?</td><td><em>Demand by season</em>, <em>Season calendar</em></td><td>Analysis</td></tr>
+          <tr><td>Which style is in fashion, and where is the economy going?</td><td>News; <em>Economy and fashion</em></td><td>News; Analysis</td></tr>
+          <tr><td>How much does price change who buys?</td><td><em>Price and buyers</em></td><td>Analysis</td></tr>
+          <tr><td>Should I restock?</td><td>Price Tester with restocking set; <em>Turnover explained</em></td><td>Offer; Analysis</td></tr>
+          <tr><td>How many staff do I need?</td><td>Staffing check</td><td>Running the store</td></tr>
+          <tr><td>Should I advertise, and how much?</td><td>Advert check</td><td>Running the store</td></tr>
+          <tr><td>Is an upgrade worth it?</td><td>Payback estimate</td><td>Running the store</td></tr>
+          <tr><td>Keep or clear leftovers?</td><td>Seasons left, the next season's demand pattern</td><td>Report; Analysis</td></tr>
+          <tr><td>Was I right, or lucky?</td><td>🎲 Decision or luck?</td><td>Season report</td></tr>
+          <tr><td>How am I doing against Willy, and why?</td><td><em>Dashboard</em>, <em>Profit and loss</em>, <em>Your books</em></td><td>Analysis</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>5.1 The forecast line: expected shoppers</h5>
+        <p class="small">At the top of the Price Tester, the game builds the forecast in front of you, one factor at a time:</p>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">forecast line for the Whitewashed bedroom set, Year 1 Holiday</span></div>
+<pre>Expected shoppers ≈ 94 units × popularity 3.10 (★3.2) × season ×0.95 (Bedroom in Holiday)
+                  × economy ×1.00 (announced) × fashion ×0.77 (Coastal, from last season's reading)
+                  ≈ 213 shoppers</pre>
+        </div>
+        <p class="small mb-0">The forecaster is "retrained" every season on every sales report so far: the town's two years of history plus your own game. Its <strong>typical error</strong> is shown next to it (for example ±10%) and is measured honestly, by forecasting past seasons from the data before them. It gets better as the game goes on.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>5.2 🧮 The Price Tester: the most important tool</h5>
+        <p class="small">Enter up to five prices to test and your guess of Willy's price, then press <strong>Test these prices</strong>. For each price it plays <strong>200 trial seasons</strong>: the forecast shoppers, spread by the forecaster's own error, the same trial shoppers for every price (so the prices are compared fairly), your restocking settings, and your advertising and upgrades from the Running the store page. Leftovers are counted as cleared at 40%.</p>
+        <div class="mock mb-3">
+          <div class="mock-nav"><span class="brand">🧮 Price Tester</span><span>Model v11 · 67 sales reports · typical error ±10%</span></div>
+          <div class="table-responsive">
+            <table class="table table-sm small mb-0">
+              <thead><tr><th>Price</th><th class="num">of retail</th><th class="num">Expected buyers</th><th class="num">Sold</th><th class="num">Left</th><th class="num">Sales</th><th class="num">Spent</th><th class="num">Average profit</th><th class="num">10% – 90%</th></tr></thead>
+              <tbody>
+                <tr><td>$1,045</td><td class="num">85%</td><td class="num">151</td><td class="num">93</td><td class="num">0</td><td class="num">$97,666</td><td class="num">$80,370</td><td class="num">+$17,296</td><td class="num">$16,815 – $17,860</td></tr>
+                <tr><td>$1,230</td><td class="num">100%</td><td class="num">129</td><td class="num">93</td><td class="num">0</td><td class="num">$114,851</td><td class="num">$80,370</td><td class="num">+$34,481</td><td class="num">$32,790 – $35,250</td></tr>
+                <tr class="rec"><td>$1,415 <span class="badge bg-success">Recommended</span></td><td class="num">115%</td><td class="num">94</td><td class="num">88</td><td class="num">5</td><td class="num">$125,107</td><td class="num">$80,370</td><td class="num">+$46,372</td><td class="num">$35,472 – $52,640</td></tr>
+                <tr><td>$1,560</td><td class="num">127%</td><td class="num">66</td><td class="num">66</td><td class="num">27</td><td class="num">$102,640</td><td class="num">$80,370</td><td class="num">+$31,615</td><td class="num">$17,208 – $49,218</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="small mb-2"><strong>How to read it</strong> (a real readout, with $25,000 of advertising and the showroom refit in place, and Willy left out):</p>
+        <ul class="small mb-0">
+          <li><strong>Expected buyers vs units:</strong> at $1,045 there are 151 buyers for 94 units, a strong market. You'd sell out and leave money on the table, so price higher.</li>
+          <li><strong>The sweet spot</strong> is where expected buyers come down to about your stock: $1,415 sells 88 of 94 and makes the most on average.</li>
+          <li><strong>The band</strong> (10% – 90%) shows a bad season and a good one. A wide band means more risk: at $1,560 the profit could be anywhere from $17,208 to $49,218.</li>
+          <li><strong>"⚠ outside past prices"</strong> warns that no past sale had a price that far from retail, so the forecast is less certain there.</li>
+          <li><strong>If no price makes money</strong>, the Tester says so: passing is the safe choice.</li>
+          <li><strong>Use</strong> copies a price to your slider.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-green mb-4">
+      <div class="card-body small">
+        <h5>Guessing Willy's price (the rival box)</h5>
+        <p>The Tester can't know what Willy will charge, so you give it a guess: <em>Willy won't stock it</em>, <em>a 40% markup</em>, <em>a 25% markup</em>, <em>retail</em>, or <em>another price</em>. Test with your best guess, and then with a worse case, because the answer can change a lot.</p>
+        <ul class="mb-0">
+          <li><strong>Read his habits from the reveals.</strong> Does he mark up wholesale by a steady amount (Easy marks up about 40%), or price at a share of retail? Does he take nearly every offer, or pick and choose? In the example game, Sharp Willy had taken all 9 offers so far at about 96% of retail.</li>
+          <li><strong>In a thin market</strong>, run the Tester with Willy's likely price and test a price just under it: being the cheaper store is worth a lot there.</li>
+          <li><strong>In a strong market</strong>, both stores sell out, so his price matters much less. Price for the market, not for Willy.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>5.3 Restocking: testing turnover before you commit</h5>
+        <p class="small">Set restocking on the offer (up to 3 restocks and a reorder point), then rerun the Tester: the <em>Sold</em> column shows the restocks it expects, and the profit shows whether they pay. Restocking pays when demand is clearly bigger than one lot and the <strong>lead time</strong> is short enough for the new stock to arrive and sell before day 90.</p>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">turnover: why speed matters as much as margin (the owner's example)</span></div>
+<pre>Sales a year = money in stock × how many times a year that money turns
+
+$250,000 of stock, replenished every 90 days → turns 4 times a year → $1,000,000 of sales
+$250,000 of stock, replenished every 45 days → turns 8 times a year → $2,000,000 of sales
+
+Same money, same margin, twice the sales and twice the gross profit.</pre>
+        </div>
+        <p class="small mb-0">In the game: a lot that sells out on day 30 and then sits empty has turned its money once. With a 15-day restock it can turn three or four times in the same season, paid for from its own takings. The <em>Turnover explained</em> tab works through this with your own numbers.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>5.4 The Analysis section</h5>
+        <p class="small">Below the game is the Analysis section, with the town's two years of market history before your game starts, growing as you play.</p>
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-0 bg-white">
+            <thead><tr><th>Tab</th><th>What it shows</th><th>Use it to…</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Dashboard</strong> (in a game)</td><td>Your store at a glance: cash, kept stock, net worth, sales so far, sell-through, best category, offers taken; and both stores' net worth change each season</td><td>See who is ahead and where your money is made</td></tr>
+              <tr><td><strong>Profit and loss</strong> (in a game)</td><td>Your season (or any run of seasons you pick: last season, a year, the whole game) set out both ways of sections 7 and 8, the cash way and the accountant's way, beside Willy's, with the difference, a few lines on what it shows, and what sold</td><td>See exactly where you made more or less than Willy: gross margin, leftovers or running costs</td></tr>
+              <tr><td><strong>Season calendar</strong> (in a game)</td><td>The seasons played, this one and those to come, with each season's announced economy</td><td>Plan ahead: Holiday and Summer are coming, and cash is needed for them</td></tr>
+              <tr><td><strong>Demand by season</strong></td><td>Shoppers per unit for each category in each season, with rating, economy and fashion taken out</td><td>Know which categories are strong now: Outdoor in Summer, Decor and Dining in Holiday</td></tr>
+              <tr><td><strong>Price and buyers</strong></td><td>How the share of shoppers who buy changes with price (the purchase rule, against real sales)</td><td>Judge how much a price cut really buys you</td></tr>
+              <tr><td><strong>Economy and fashion</strong></td><td>Consumer confidence and each style's popularity over time</td><td>See where the economy and each style are heading</td></tr>
+              <tr><td><strong>Past seasons</strong></td><td>Every past season: economy, fashion readings, shoppers per category</td><td>Find seasons like this one</td></tr>
+              <tr><td><strong>Market history</strong></td><td>Pick a season to see what sold, at what price, and how many</td><td>Check past prices and sell-outs (and what Willy charged)</td></tr>
+              <tr><td><strong>Compare seasons</strong></td><td>Two seasons side by side: how much the season, economy and fashion changed</td><td>Separate the time of year from the economy</td></tr>
+              <tr><td><strong>Sales ledger</strong> (in a game)</td><td>Every sale in this game, filtered by season, store, category, customer tier and channel</td><td>See who buys from whom, and at what prices</td></tr>
+              <tr><td><strong>Forecast model</strong></td><td>The forecaster's version, how many reports it learned from, and its measured error over time</td><td>Know how far to trust the forecast</td></tr>
+              <tr><td><strong>Your books</strong></td><td>Each season's sales, cost of goods, gross margin, stock, turnover and net worth change, for both stores</td><td>Find where you made and lost money</td></tr>
+              <tr><td><strong>Turnover explained</strong></td><td>Money turns, inventory turnover, days of stock, GMROI, worked through with your numbers</td><td>Learn why fast-selling stock beats slow stock at a higher margin</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body small">
+        <h5>5.5 Staffing check, advert check and upgrade payback</h5>
+        <p class="mb-0">These three are on the Running the store page and are described with their real numbers in <a href="#running">section 6</a>.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body small">
+        <h5>5.6 🎲 Decision or luck?</h5>
+        <p>On any product in the season report, press <strong>Decision or luck?</strong>. The game replays the same season <strong>24 times</strong>, with the same economy, fashion, product and choices but fresh luck (new shoppers, the ±10% luck factor, theft and damage). Then it tells you:</p>
+        <ul>
+          <li>what your decision makes <strong>on average</strong>, and how much <strong>luck</strong> added or took away this time;</li>
+          <li>the <strong>best price on average</strong> (keeping Willy's choice fixed), and the best price <strong>in hindsight</strong> for this season's exact shoppers;</li>
+          <li>whose decision was better on average, yours or Willy's.</li>
+        </ul>
+        <p class="mb-0">Luck is usually small: in the replays it is typically a few percent of the result. If you lost money and the replay says your decision loses money on average, it wasn't bad luck: change the decision.</p>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 6. RUNNING THE STORE -->
+  <section id="running" class="mb-5">
+    <h2 class="section-title">6. Running the Store: Fixed and Variable Costs</h2>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-5">
+        <div class="card shadow-sm accent-orange h-100">
+          <div class="card-body">
+            <h5>Fixed costs: $62,500 a season</h5>
+            <p class="small">Paid at the end of <em>every</em> season, whatever you do, even if you pass on every offer: <strong>$250,000 a year</strong>.</p>
+            <table class="table table-sm small mb-2">
+              <tbody>
+                <tr><td>Rent</td><td class="num">$30,000</td></tr>
+                <tr><td>Utilities</td><td class="num">$6,000</td></tr>
+                <tr><td>Upkeep and repairs</td><td class="num">$4,000</td></tr>
+                <tr><td>Property tax</td><td class="num">$5,000</td></tr>
+                <tr><td>Insurance</td><td class="num">$5,000</td></tr>
+                <tr><td>Skeleton staff (keeps the lights on)</td><td class="num">$12,500</td></tr>
+                <tr class="total"><td>Fixed costs a season</td><td class="num">$62,500</td></tr>
+              </tbody>
+            </table>
+            <p class="small mb-0">Fixed costs are why sitting on cash isn't free: a store that passes on everything for two years loses $500,000. But stock that doesn't sell costs even more, so passing is still sometimes right.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card shadow-sm accent-orange h-100">
+          <div class="card-body small">
+            <h5>Variable costs: your choice each season</h5>
+            <p>Staff and advertising are paid <strong>as the season starts</strong>, for that season only. Upgrades are paid once and last for the rest of the game. If you can't afford everything you chose, the game drops upgrades first, then advertising, then staff.</p>
+            <table class="table table-bordered table-sm mb-0">
+              <thead><tr><th>Choice</th><th class="num">Cost</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td>Skeleton staff only</td><td class="num">in fixed costs</td><td>Serve up to <strong>8 sales a day</strong></td></tr>
+                <tr><td>Extra staff</td><td class="num">$15,000</td><td>Up to <strong>13 sales a day</strong>, 20% less theft</td></tr>
+                <tr><td>Fully staffed</td><td class="num">$30,000</td><td>Up to <strong>20 sales a day</strong>, 40% less theft</td></tr>
+                <tr><td>Advertising</td><td class="num">$10,000 / $25,000 / $50,000</td><td>About <strong>11% / 23% / 32% more shoppers</strong> for everything you sell, and they come to your store first. Diminishing returns.</td></tr>
+                <tr><td>✨ Showroom refit</td><td class="num">$40,000 once</td><td>Every shopper in your store is <strong>4 points</strong> more likely to buy</td></tr>
+                <tr><td>📹 Security system</td><td class="num">$15,000 once</td><td>60% less theft; break-ins become rare</td></tr>
+                <tr><td>🏗️ Better warehouse</td><td class="num">$20,000 once</td><td>40% less damage; burst pipes become rare; storage costs half</td></tr>
+                <tr><td>🚚 Faster logistics</td><td class="num">$25,000 once</td><td>Restocks arrive <strong>15 days sooner</strong> (10 days at the fastest), so the same money turns more often</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>The staffing check</h5>
+        <p class="small">From the forecast for every lot you're taking (and kept stock) at your prices, it estimates your <strong>sales a day</strong> while stock lasts and your <strong>busy days</strong> (sales arrive at random, so a busy day is about the average + 2 × its square root). For each staff level it shows the shoppers turned away, the <strong>sales actually lost</strong>, the margin lost, and the total of margin lost + extra cost. The lowest total is marked <span class="badge bg-success">Best</span>.</p>
+        <div class="mock mb-3">
+          <div class="mock-nav"><span class="brand">Staffing check</span><span>about 18.9 sales a day while your stock lasts; on busy days about 28</span></div>
+          <div class="table-responsive">
+            <table class="table table-sm small mb-0">
+              <thead><tr><th>Staff</th><th class="num">Extra cost</th><th class="num">Shoppers turned away</th><th class="num">Sales lost</th><th class="num">Margin lost (≈)</th><th class="num">Lost + cost</th></tr></thead>
+              <tbody>
+                <tr><td>Skeleton staff only</td><td class="num">–</td><td class="num">982</td><td class="num">982</td><td class="num">$232,426</td><td class="num">$232,426</td></tr>
+                <tr><td>Extra staff</td><td class="num">$15,000</td><td class="num">544</td><td class="num">544</td><td class="num">$128,752</td><td class="num">$143,752</td></tr>
+                <tr class="rec"><td>Fully staffed <span class="badge bg-success">Best</span></td><td class="num">$30,000</td><td class="num">113</td><td class="num">113</td><td class="num">$26,697</td><td class="num">$56,697</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="small mb-0">This readout is from the Holiday season of the worked example (section 8): about 1,500 units of wall art plus four other products, so the shop floor is very busy and full staff is clearly worth $30,000. In a quiet Summer with one sofa lot, skeleton staff would be enough. <strong>A shopper turned away is only a lost sale if nobody buys that unit later</strong>: when demand is bigger than your stock, a later shopper usually does, so the check counts sales lost, not just walkouts. It leaves Willy out, so it errs on the busy side.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>The advert check</h5>
+        <p class="small">For each spend, it estimates the extra buyers the advertising brings for each lot, <strong>up to the stock you have spare</strong> (units the ordinary shoppers wouldn't buy), times your margin on them. The same season's readout:</p>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm small mb-2 bg-white" style="max-width:520px">
+            <thead><tr><th>Spend</th><th class="num">Extra margin (≈)</th><th class="num">After its cost</th></tr></thead>
+            <tbody>
+              <tr><td>No advertising</td><td class="num">$0</td><td class="num">$0</td></tr>
+              <tr><td>$10,000</td><td class="num">$15,418</td><td class="num pos">+$5,418</td></tr>
+              <tr class="table-success"><td>$25,000</td><td class="num">$30,753</td><td class="num pos">+$5,753</td></tr>
+              <tr><td>$50,000</td><td class="num">$44,118</td><td class="num neg">−$5,882</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small mb-0">Advertising pays when the market is strong and you have stock to spare (here, 994 units of wall art with restocking). It's wasted on stock that would sell out anyway, and the biggest spend rarely pays because each extra dollar brings fewer shoppers. Some advert shoppers who don't like your price walk across the street, so heavy advertising can help Willy too. In the tuning games, $10,000 usually paid and $25,000 or more usually didn't, except in seasons like this one.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-blue mb-4">
+      <div class="card-body">
+        <h5>Upgrade payback</h5>
+        <p class="small">For each upgrade you don't own yet, the page estimates what it should be worth <strong>a season</strong>, from your own books so far (your average stock, your gross margin, your restocks), then compares that × the seasons left with its cost, and shows how many seasons it takes to pay back.</p>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">how each upgrade is valued (per season)</span></div>
+<pre>Security   ≈ 1.3 × average stock × (theft saved + break-ins saved)
+Warehouse  ≈ 1.3 × average stock × (damage saved + burst pipes saved) + half your storage bill
+Refit      ≈ gross margin a season × 4 points ÷ 50% average buy chance × ½
+Logistics  ≈ restocks a season × (15 days ÷ 90) × gross margin per lot
+
+(1.3×: a lost unit costs you its price, not just its cost.
+ Refit ½: about half the extra buyers are sales your stock can cover.)</pre>
+        </div>
+        <p class="small mb-0"><strong>Rule of thumb:</strong> buy an upgrade early or not at all, because its value is per season and the seasons left shrink. In the tuning games each upgrade roughly broke even over a 2-year game and paid off over 3 years. The refit pays most for a store that sells a lot; logistics only pays if you restock.</p>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 7. NET PROFIT -->
+  <section id="profit" class="mb-5">
+    <h2 class="section-title">7. How a Season's Net Profit Is Calculated</h2>
+    <div class="card shadow-sm accent-yellow mb-4">
+      <div class="card-body">
+        <p class="small">The game keeps score with <strong>net worth</strong> = cash + stock you still hold, valued at the liquidator's price (40% of wholesale). A season's <strong>net profit</strong> is the change in net worth over the season. It's the "Last season: your net worth +$…" line in the news, the <em>net worth change</em> column in <em>Your books</em>, and the bottom line of the <em>Profit and loss</em> tab.</p>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">a season's net profit, the cash way (exactly how the game computes it)</span></div>
+<pre>  money in      sales (takings from every product, new and kept)
+              + clearances (leftovers you cleared, at 40% of wholesale)
+              + forced sales (stock caught by the one-year rule, at 25%)
+− money out     stock bought (each lot you accepted + every restock)
+              − storage (kept stock: 3% of wholesale a unit, 1.5% with the warehouse)
+              − fixed costs ($62,500)
+              − extra staff − advertising − upgrades bought this season
+= change in cash
++ change in the value of stock held (kept lots at 40% of wholesale: at the end minus at the start)
+= NET PROFIT for the season (change in net worth)</pre>
+        </div>
+        <p class="small mb-0">Theft and damage have no line of their own because they're already in the numbers: a stolen sofa is simply never sold, so it shows up as missing sales (and as missing stock value if you'd have kept it).</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-yellow mb-4">
+      <div class="card-body">
+        <p class="small">An accountant would set the same season out as an <strong>income statement</strong>, starting from gross margin. It gives exactly the same answer:</p>
+        <div class="code-window">
+          <div class="code-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="code-filename">the same net profit, the accountant's way</span></div>
+<pre>  sales
+− cost of goods sold (units sold × wholesale)
+= GROSS MARGIN
+− theft and damage (units lost × wholesale)
+− write-down of leftovers you keep (from wholesale down to their 40% value)
++ write-back on kept stock you sold or cleared (it was carried at 40%, but sold at full cost)
+− loss on clearing (cleared or forced stock: wholesale minus what the liquidator paid)
+− storage − fixed costs − extra staff − advertising − upgrades
+= NET PROFIT</pre>
+        </div>
+        <p class="small mb-0"><strong>Why two views?</strong> The cash view is what decides the winner. The income statement shows <em>where</em> the profit came from: the gross margin you earned on what you sold, against the costs of running the store and the stock you had to write down.</p>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 8. WORKED EXAMPLE -->
+  <section id="example" class="mb-5">
+    <h2 class="section-title">8. Worked Example: One Real Season, to the Dollar</h2>
+    <p class="small"><strong>In the game:</strong> Analysis → <em>Profit and loss</em> sets out your own seasons in exactly this format, beside Willy's, for any seasons you pick.</p>
+    <p>These are the real numbers from one season of a game (seed 2026, Year 1 Holiday, economy steady), played by a store using the tools. The store already owned the refit, the security system and the better warehouse, and had two lots of kept stock coming into the season.</p>
+
+    <div class="card shadow-sm accent-orange mb-4">
+      <div class="card-body">
+        <h5>The decisions</h5>
+        <ul class="small mb-2">
+          <li>Accepted all three offers: the Whitewashed bedroom set at <strong>$1,105</strong>, the Nordic dining set at <strong>$1,590</strong>, and Abstract wall art at <strong>$325</strong> with up to 2 restocks (15-day lead time).</li>
+          <li>Kept stock back on sale: Rope lounge chairs at $900 and "Dune" linen sofas at $680.</li>
+          <li>Running the store: <strong>fully staffed</strong> ($30,000) and <strong>$25,000 of advertising</strong> for the Holiday rush. No new upgrades.</li>
+        </ul>
+        <h5 class="mt-3">What sold</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm small mb-0 bg-white">
+            <thead><tr><th>Product</th><th>Price</th><th class="num">On the shelf</th><th class="num">Sold</th><th class="num">Left</th><th class="num">Sales</th><th class="num">Paid for stock</th><th class="num">Cost of goods sold</th></tr></thead>
+            <tbody>
+              <tr><td>🛏️ Whitewashed bedroom set (new)</td><td>$1,105</td><td class="num">94</td><td class="num">94</td><td class="num">0</td><td class="num">$103,870</td><td class="num">$80,370</td><td class="num">$80,370</td></tr>
+              <tr><td>🍽️ Nordic dining set (new)</td><td>$1,590</td><td class="num">77</td><td class="num">12</td><td class="num">65</td><td class="num">$19,080</td><td class="num">$49,511</td><td class="num">$7,716</td></tr>
+              <tr><td>🕯️ Abstract wall art (new, restocked once)</td><td>$325</td><td class="num">994</td><td class="num">578</td><td class="num">407 <span class="text-muted">(+9 lost)</span></td><td class="num">$187,850</td><td class="num">$127,232</td><td class="num">$73,984</td></tr>
+              <tr><td>⛱️ Rope lounge chairs (kept)</td><td>$900</td><td class="num">172</td><td class="num">172</td><td class="num">0</td><td class="num">$154,800</td><td class="num">$0 <span class="text-muted">(paid earlier)</span></td><td class="num">$66,048</td></tr>
+              <tr><td>🛋️ "Dune" linen sofa (kept)</td><td>$680</td><td class="num">78</td><td class="num">77</td><td class="num">0 <span class="text-muted">(+1 damaged)</span></td><td class="num">$52,360</td><td class="num">$0 <span class="text-muted">(paid earlier)</span></td><td class="num">$41,503</td></tr>
+              <tr class="total"><td>Total</td><td></td><td class="num"></td><td class="num">933</td><td class="num"></td><td class="num">$517,960</td><td class="num">$257,113</td><td class="num">$269,621</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small mt-2 mb-0">The advertising brought <strong>223 sales</strong> from shoppers who came to this store first. Full staff meant <strong>nobody walked out</strong>. Two leftovers were <strong>kept</strong>: 65 Nordic dining sets and 407 pieces of wall art.</p>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card shadow-sm accent-orange h-100">
+          <div class="card-body">
+            <h5>The cash way</h5>
+            <table class="table table-sm small mb-0">
+              <tbody>
+                <tr><td>Sales</td><td class="num pos">+$517,960</td></tr>
+                <tr><td>Clearances and forced sales</td><td class="num">$0</td></tr>
+                <tr><td>Stock bought (3 lots + 1 restock)</td><td class="num neg">−$257,113</td></tr>
+                <tr><td>Storage on kept stock (half, thanks to the warehouse)</td><td class="num neg">−$1,408</td></tr>
+                <tr><td>Fixed costs</td><td class="num neg">−$62,500</td></tr>
+                <tr><td>Extra staff (fully staffed)</td><td class="num neg">−$30,000</td></tr>
+                <tr><td>Advertising</td><td class="num neg">−$25,000</td></tr>
+                <tr><td>Upgrades bought</td><td class="num">$0</td></tr>
+                <tr class="sub"><td>Change in cash ($1,316,673 → $1,458,612)</td><td class="num pos">+$141,939</td></tr>
+                <tr><td>Kept stock at 40%: start $43,236 → end $37,556</td><td class="num neg">−$5,680</td></tr>
+                <tr class="total"><td>Net profit (net worth $1,359,909 → $1,496,168)</td><td class="num pos">+$136,259</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card shadow-sm accent-orange h-100">
+          <div class="card-body">
+            <h5>The accountant's way</h5>
+            <table class="table table-sm small mb-0">
+              <tbody>
+                <tr><td>Sales</td><td class="num">$517,960</td></tr>
+                <tr><td>Cost of goods sold</td><td class="num neg">−$269,621</td></tr>
+                <tr class="sub"><td>Gross margin (48% of sales)</td><td class="num pos">$248,339</td></tr>
+                <tr><td>Theft and damage (9 wall art + 1 sofa, at cost)</td><td class="num neg">−$1,691</td></tr>
+                <tr><td>Write-down of kept leftovers ($93,891 at cost → $37,556)</td><td class="num neg">−$56,335</td></tr>
+                <tr><td>Write-back on kept stock sold ($108,090 at cost, carried at $43,236)</td><td class="num pos">+$64,854</td></tr>
+                <tr><td>Storage</td><td class="num neg">−$1,408</td></tr>
+                <tr><td>Fixed costs</td><td class="num neg">−$62,500</td></tr>
+                <tr><td>Extra staff</td><td class="num neg">−$30,000</td></tr>
+                <tr><td>Advertising</td><td class="num neg">−$25,000</td></tr>
+                <tr class="total"><td>Net profit</td><td class="num pos">+$136,259</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-green mb-4">
+      <div class="card-body small">
+        <h5>What this season teaches</h5>
+        <ul class="mb-0">
+          <li><strong>Running costs are a big slice.</strong> Of the $248,339 gross margin, $117,500 went on fixed costs, staff and advertising. A store needs roughly $250,000 of gross margin a year just to stand still.</li>
+          <li><strong>Turnover made the season.</strong> Wall art with a 15-day lead time was restocked, so the same $63,616 lot was bought twice. The kept chairs and sofas, bought in earlier seasons, sold out at good prices.</li>
+          <li><strong>One price was a mistake.</strong> The Nordic dining set was priced at $1,590 (151% of retail) when the Price Tester recommended $1,335. Only 12 of 77 sold, and keeping the other 65 wrote them down to 40%. At the recommended price the Tester expected about $52,000 of profit on that lot.</li>
+          <li><strong>The decisions on staff and advertising were right for Holiday:</strong> the staffing check said "Best: fully staffed", and the advertising brought 223 sales.</li>
+          <li><strong>The kept-stock write-back</strong> is why selling last season's leftovers at full price is so profitable: they were already counted at 40%, so every sale above that adds to this season's profit.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 9. RETAIL NUMBERS -->
+  <section id="numbers" class="mb-5">
+    <h2 class="section-title">9. The Retail Numbers in Every Report</h2>
+    <div class="card shadow-sm accent-yellow">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-0 bg-white glossary-table">
+            <thead><tr><th>Number</th><th>Formula</th><th>What a good number tells you</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Markup</strong></td><td>price ÷ wholesale − 1</td><td>How much you add on top of what you paid</td></tr>
+              <tr><td><strong>Sell-through</strong></td><td>units sold ÷ units received</td><td>The price and lot size suited the market. Below 80%, the price was too high or the lot too big.</td></tr>
+              <tr><td><strong>Gross margin</strong></td><td>sales − cost of goods sold (and as % of sales)</td><td>What's left to pay the running costs</td></tr>
+              <tr><td><strong>Money turns</strong></td><td>cost of goods sold ÷ money put into one lot</td><td>How many times the same money was sold and bought back into stock. Restocking raises it.</td></tr>
+              <tr><td><strong>Inventory turnover</strong></td><td>cost of goods sold ÷ average stock (×4 for a year)</td><td>How fast stock moves</td></tr>
+              <tr><td><strong>Days of stock</strong></td><td>90 × average stock ÷ cost of goods sold</td><td>How many days the average stock takes to sell. Lower is better.</td></tr>
+              <tr><td><strong>GMROI</strong></td><td>gross margin ÷ average stock (×4 for a year)</td><td>Gross margin earned per $1 tied up in stock: the best single measure of a retailer's stock decisions</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small mt-2 mb-0">The final report card compares these for you and Willy, so you can see <em>why</em> one store finished ahead: better margins, faster turnover, fewer write-downs, or lower running costs.</p>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 10. WILLY -->
+  <section id="willy" class="mb-5">
+    <h2 class="section-title">10. Willy: Easy, Normal and Sharp</h2>
+    <div class="card shadow-sm accent-blue mb-3">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-2 bg-white">
+            <thead><tr><th>Level</th><th>How he plays</th><th>A careful player wins…</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Easy</strong><br>Steady Willy</td><td>Marks up about 40% on almost everything he can afford, never restocks, always clears his leftovers, always hires extra staff, never advertises or upgrades. He loses money under the running costs: good for learning.</td><td>31 of 32 games</td></tr>
+              <tr><td><strong>Normal</strong><br>Shopkeeper Willy</td><td>Uses the Price Tester like a careful person: guesses your price from the reveals, tests five prices, buys when the expected profit beats 5% of the cost, keeps 15% of the million back, clears leftovers. Rules of thumb for the store: security in the first season, staff for the expected rush, a small advert in Holiday or a boom.</td><td>14 of 32 (44%)</td></tr>
+              <tr><td><strong>Sharp</strong><br>Tycoon Willy</td><td>Studies you: how often you buy and how you set your price. Weighs both cases (you stocking each offer or not), checks restocking in strong markets, ranks offers by expected return, keeps cash back before Holiday, and keeps leftovers only when next season's forecast says they'll sell. Uses the staffing check, advert check and upgrade payback.</td><td>6 of 32 (19%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small mb-0">Results from 32 two-year games per level (29 Nov 2026). "A careful player" is a test player that uses the Price Tester and the Running the store tools the way this page describes. Willy never sees your choices for the season, the products' true popularity or this season's fashion: only what you can see.</p>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 11. TIPS -->
+  <section id="tips" class="mb-5">
+    <h2 class="section-title">11. A Winning Routine and Common Mistakes</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card shadow-sm accent-green h-100">
+          <div class="card-body small">
+            <h5>A routine for every season</h5>
+            <ol class="mb-0">
+              <li><strong>Read the news.</strong> Note the economy, the time of year (which categories are strong) and last season's fashion.</li>
+              <li><strong>For each offer, read the forecast line.</strong> Compare expected shoppers with the units: more than about 2× usually means a strong market.</li>
+              <li><strong>Run the Price Tester</strong> twice: once with "Willy won't stock it" and once with your guess of his price from past reveals. If neither makes a solid profit (5% of the cost or more), pass.</li>
+              <li><strong>In strong markets with short lead times, test restocking.</strong> It's the turnover lesson: the same money, sold twice.</li>
+              <li><strong>Watch your cash.</strong> Keep enough for the $62,500 fixed costs, your staff and advertising, and restocks. Don't spread the million over everything.</li>
+              <li><strong>On Running the store,</strong> follow the staffing check's "Best", take the advert check's best positive option, and buy upgrades early if they pay back in the seasons left.</li>
+              <li><strong>Read the reveal:</strong> update your picture of how Willy prices.</li>
+              <li><strong>In the report,</strong> read the <em>Why</em> and use <em>Decision or luck?</em> on anything surprising.</li>
+              <li><strong>Leftovers:</strong> keep only what next season's demand can sell, with time left before the one-year rule. Otherwise clear.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card shadow-sm accent-red h-100">
+          <div class="card-body small">
+            <h5>Common mistakes</h5>
+            <ul class="mb-0">
+              <li><strong>Pricing far above the Tester's recommendation</strong> in a market Willy also stocks: shoppers go to him first, and you're left with stock written down to 40%.</li>
+              <li><strong>Buying Outdoor in Winter</strong> or anything against the season: the history shows it, so look before you buy.</li>
+              <li><strong>Running out of cash:</strong> lots you can't afford count as a pass, restocks are skipped when the cash isn't there, and if your cash goes below zero after the fixed costs, the liquidator clears your stock. If that still isn't enough, you're out of business and the game ends.</li>
+              <li><strong>Keeping stock too long:</strong> stock still unsold 4 seasons (a year) after you bought it is <strong>forced out at 25%</strong> of wholesale, worse than clearing at 40%. Each kept lot shows its seasons left.</li>
+              <li><strong>Skeleton staff in a busy season:</strong> in the tuning games, a store that never hired extra staff lost about $150,000 over two years to shoppers walking out.</li>
+              <li><strong>Advertising stock that will sell out anyway:</strong> the extra shoppers find empty shelves.</li>
+              <li><strong>Upgrades late in the game:</strong> they're worth nothing at the end, so they need seasons to pay back.</li>
+              <li><strong>Blaming luck:</strong> luck is only ±10% of shoppers plus rare break-ins. Check the replay before you blame it.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+  <!-- 12. RULES & GLOSSARY -->
+  <section id="rules" class="mb-5">
+    <h2 class="section-title">12. Rules Reference and Glossary</h2>
+    <div class="card shadow-sm accent-yellow mb-4">
+      <div class="card-body">
+        <h5>The numbers</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-0 bg-white tbl-mini">
+            <tbody>
+              <tr><td>Starting capital</td><td>$1,000,000 each</td></tr>
+              <tr><td>Game length</td><td>1, 2 (default) or 3 years; 4 seasons a year; 90 days a season</td></tr>
+              <tr><td>Offers</td><td>3 a season, the same to both stores, all different products; $20,000–$300,000 each, up to 1,000 units; all or nothing</td></tr>
+              <tr><td>Selling price</td><td>From wholesale up to 3 × wholesale</td></tr>
+              <tr><td>Restocking</td><td>Up to 3 times per offer; ordered at your reorder point; a full lot paid when ordered; arrives after the lead time (15/30/45/60 days; 15 sooner with faster logistics, never under 10); only if it can arrive by day 90 and you have the cash</td></tr>
+              <tr><td>Clear</td><td>40% of wholesale, paid at once</td></tr>
+              <tr><td>Keep</td><td>Storage 3% of wholesale per unit per season (1.5% with the better warehouse)</td></tr>
+              <tr><td>One-year rule</td><td>Stock unsold 4 seasons after it was bought is forced out at 25% of wholesale</td></tr>
+              <tr><td>Fixed costs</td><td>$62,500 a season ($250,000 a year), paid at the end of the season</td></tr>
+              <tr><td>Staff</td><td>Skeleton (in fixed costs) 8 sales a day; extra +$15,000, 13 a day; full +$30,000, 20 a day</td></tr>
+              <tr><td>Advertising</td><td>$10,000 / $25,000 / $50,000 for about +11% / +23% / +32% shoppers who come to you first</td></tr>
+              <tr><td>Upgrades</td><td>Refit $40,000; security $15,000; warehouse $20,000; logistics $25,000; once each, last the game, not part of net worth</td></tr>
+              <tr><td>Ties</td><td>Prices within 3% count as the same price</td></tr>
+              <tr><td>End of the game</td><td>All stock cleared at 40%; higher net worth wins; going out of business loses</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm accent-yellow">
+      <div class="card-body">
+        <h5>Glossary</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-0 bg-white glossary-table">
+            <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>Wholesale price</td><td>What you pay the supplier for each unit</td></tr>
+              <tr><td>Suggested retail</td><td>The price shoppers expect; the purchase rule measures your discount from it</td></tr>
+              <tr><td>Lot</td><td>One offer's units, bought together</td></tr>
+              <tr><td>Lead time</td><td>Days from ordering a restock to it arriving</td></tr>
+              <tr><td>Reorder point</td><td>When your stock of a product falls to this many units, a restock is ordered</td></tr>
+              <tr><td>Thin / strong market</td><td>Fewer / more buyers than the stock both stores bought</td></tr>
+              <tr><td>Net worth</td><td>Cash + stock held at 40% of wholesale; your score</td></tr>
+              <tr><td>Net profit (a season)</td><td>The change in net worth over the season, after every cost</td></tr>
+              <tr><td>Fixed costs</td><td>Costs paid whatever you do: rent, utilities, upkeep, property tax, insurance, skeleton staff</td></tr>
+              <tr><td>Variable costs</td><td>Costs you choose: extra staff, advertising, upgrades</td></tr>
+              <tr><td>Write-down</td><td>Reducing unsold stock to what it's now worth (40% of wholesale)</td></tr>
+              <tr><td>Walkout</td><td>A shopper who wanted to buy but left because every member of staff was busy</td></tr>
+              <tr><td>Customer tiers</td><td>Bronze, Silver and Gold shoppers; Gold are the keenest buyers</td></tr>
+              <tr><td>Decision or luck</td><td>24 replays of the same season with fresh luck: the average is what the decision was worth</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="back-to-top mt-2"><a href="#toc">↑ Back to Table of Contents</a></p>
+  </section>
+
+</main>
+
+<footer class="text-white py-4 mt-5">
+  <div class="container text-center small">
+    Profit: how to play the retail business game against Willy (<a href="profit.html">play it</a> · <a href="../info/PROFIT-GAME-PLAN.html">the build plan</a> · <a href="../index.html">Games Home</a>). The worked example, tool readouts and level results are real outputs of the game's own engine, 29 Nov 2026.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
