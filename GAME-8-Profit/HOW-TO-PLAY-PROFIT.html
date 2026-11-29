@@ -140,6 +140,7 @@
 
   footer{ background:var(--nav-blue); }
   footer a{ color:#fff; }
+  .explainer-video{ display:block; width:min(100%, 440px, calc(82vh * 9 / 16)); aspect-ratio:9/16; height:auto; margin:0 auto; border-radius:.8rem; background:#000; }  /* the video is upright (1080x1920) */
 </style>
 </head>
 <body>
@@ -158,13 +159,27 @@
         <span class="badge rounded-pill bg-warning text-dark mb-3">Game 8 · Profit · How to play</span>
         <h1 class="display-6 fw-bold">How to Play Profit</h1>
         <p class="lead mb-0">You and Willy each own a furniture store on the same street, and each starts with <strong>$1,000,000</strong>. Every season the wholesalers make the same three offers to both of you. You decide what to buy, what to charge, how to staff and advertise the store, and what to do with what doesn't sell. After 1, 2 or 3 years, the store with the higher <strong>net worth</strong> wins. This page goes through the game step by step, shows how to use every tool to make informed decisions, and works through exactly how a season's <strong>net profit</strong> is calculated once all the costs are taken out.</p>
-        <p class="mt-3 mb-0"><a class="btn btn-warning fw-semibold" href="profit.html">▶ Play Profit</a> <a class="btn btn-outline-light ms-2" href="../info/HOW-PROFIT-WORKS.html">How it works</a> <a class="btn btn-outline-light ms-2" href="../info/PROFIT-GAME-PLAN.html">The build plan</a></p>
+        <p class="mt-3 mb-0"><a class="btn btn-warning fw-semibold" href="profit.html">▶ Play Profit</a> <a class="btn btn-light fw-semibold ms-2" href="#video">🎬 Watch the video</a> <a class="btn btn-outline-light ms-2" href="../info/HOW-PROFIT-WORKS.html">How it works</a> <a class="btn btn-outline-light ms-2" href="../info/PROFIT-GAME-PLAN.html">The build plan</a></p>
       </div>
     </div>
   </div>
 </header>
 
 <main class="container my-5">
+
+  <!-- VIDEO -->
+  <section id="video" class="mb-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 fw-bold mb-2">🎬 Profit in a few minutes</h2>
+        <p class="small text-muted mb-3">A video walk-through of the game. The rest of this page goes through every step in detail.</p>
+        <video class="explainer-video" controls preload="metadata" playsinline>
+          <source src="profit-explainer.mp4#t=0.1" type="video/mp4">
+          Your browser can't play this video here. <a href="profit-explainer.mp4">Download the video</a> instead.
+        </video>
+      </div>
+    </div>
+  </section>
 
   <!-- COLOR KEY -->
   <div class="mb-5">
