@@ -429,6 +429,10 @@ function makeSpinSim(){
   const CHERRY2 = 2;    // cherries on the first two reels
   const CHERRY1 = 1;    // a cherry on the first reel (the coin back)
   const WILD_MULT = 2;
+  // The plum bonus (the owner's request, 29 Nov 2026, just for fun): three real plums (no wilds) in a row on a played
+  // line pay PLUM_BONUS times the coin on top of the line wins, once a spin. Plums anywhere in the window make the
+  // page play fart sounds (r.plums counts them).
+  const PLUM_BONUS = 400;
 
   // How many of each symbol is on each reel strip (set by the tuner for about 96% payback).
   const COUNTS = [
@@ -491,7 +495,12 @@ function makeSpinSim(){
       const w = lineWin(grid[0][rows[0]], grid[1][rows[1]], grid[2][rows[2]]);
       if (w.mult > 0) { wins.push({ line: i, rows, sym: w.sym, n: w.n, wild: w.wild, mult: w.mult, pay: w.mult * coin }); won += w.mult * coin; }
     }
-    return { stops: stops.slice(), grid, wins, bet: coin * nLines, won };
+    let plumLine = -1;
+    for (let i = 0; i < nLines && plumLine < 0; i++) { const rows = LINES[i]; if ([0, 1, 2].every(r => grid[r][rows[r]] === 'plum')) plumLine = i; }
+    const bonus = plumLine >= 0 ? PLUM_BONUS * coin : 0;
+    won += bonus;
+    const plums = grid.reduce((t, col) => t + col.filter(x => x === 'plum').length, 0);
+    return { stops: stops.slice(), grid, wins, bet: coin * nLines, won, bonus, plumLine, plums };
   }
 
   // Random numbers. In the browser each reel's stop comes from crypto.getRandomValues (no bias);
@@ -517,7 +526,7 @@ function makeSpinSim(){
 
   // The player's money. play() takes the bet, spins and pays; it refuses a bet the balance can't cover.
   const BIG = 20;      // a big win is at least 20 times the bet
-  function newState(){ return { balance: START, spins: 0, totalBet: 0, totalWon: 0, biggest: 0, best: 0, hits: 0, backs: 0, bigs: 0, jackpots: 0 }; }
+  function newState(){ return { balance: START, spins: 0, totalBet: 0, totalWon: 0, biggest: 0, best: 0, hits: 0, backs: 0, bigs: 0, jackpots: 0, plumBonuses: 0 }; }
   const canBet = (st, coin, nLines) => COINS.includes(coin) && LINE_CHOICES.includes(nLines) && coin * nLines <= st.balance;
   const isOver = st => st.balance < COINS[0];      // can't even bet one line at the smallest coin
   const net = st => st.balance - START;
@@ -531,6 +540,7 @@ function makeSpinSim(){
     if (r.won >= r.bet) st.backs++;
     if (r.won >= BIG * r.bet) st.bigs++;
     if (r.wins.some(w => w.sym === 'diamond')) st.jackpots++;
+    if (r.bonus) st.plumBonuses++;
     st.best = Math.max(st.best, net(st));
     r.balance = st.balance;
     return r;
@@ -559,19 +569,22 @@ function makeSpinSim(){
   }
 
   // Exact results of a whole spin at nLines, by trying every set of stops (strips^3 spins).
-  // hit: the spin pays something; back: it pays at least the bet.
+  // hit: the spin pays something; back: it pays at least the bet. rtp includes the plum bonus; lineRtp is the
+  // line wins alone (the same as exactLine at any number of lines); bonusOdds: chance of a plum bonus a spin.
   function exactSpin(nLines, strips = STRIPS){
     const L = strips.map(s => s.length);
-    let paid = 0, hits = 0, back = 0, n = 0, sq = 0;
+    let paid = 0, lineP = 0, bonuses = 0, hits = 0, back = 0, n = 0, sq = 0;
     for (let i = 0; i < L[0]; i++) for (let j = 0; j < L[1]; j++) for (let k = 0; k < L[2]; k++) {
-      const w = evaluate([i, j, k], 1, nLines, strips).won;
-      paid += w; n++; sq += w * w; if (w) hits++; if (w >= nLines) back++;
+      const e = evaluate([i, j, k], 1, nLines, strips), w = e.won;
+      paid += w; lineP += w - e.bonus; if (e.bonus) bonuses++;
+      n++; sq += w * w; if (w) hits++; if (w >= nLines) back++;
     }
     const mean = paid / n;
-    return { rtp: mean / nLines, hit: hits / n, back: back / n, sd: Math.sqrt(sq / n - mean * mean) / nLines, spins: n };
+    return { rtp: mean / nLines, lineRtp: lineP / n / nLines, bonusOdds: bonuses / n, hit: hits / n, back: back / n,
+             sd: Math.sqrt(sq / n - mean * mean) / nLines, spins: n };
   }
 
-  return { START, BIG, COINS, LINE_CHOICES, SYMBOLS, NAMES, PAYS, CHERRY2, CHERRY1, WILD_MULT, COUNTS, LINES, STRIPS,
+  return { START, BIG, COINS, LINE_CHOICES, SYMBOLS, NAMES, PAYS, CHERRY2, CHERRY1, WILD_MULT, PLUM_BONUS, COUNTS, LINES, STRIPS,
            buildStrip, lineWin, windowAt, evaluate, cryptoInt, seeded, spinStops,
            newState, canBet, isOver, net, play, maxCoin, exactLine, exactSpin };
 }
@@ -602,7 +615,7 @@ function makeSpinSim(){
       if (Array.isArray(d.stops) && d.stops.length === 3 && d.stops.every((x, r) => Number.isInteger(x) && x >= 0 && x < S.STRIPS[r].length)) lastStops = d.stops;
       if (Number.isInteger(d.lastWin)) lastWin = d.lastWin;
       mute = d.mute === true; humOn = d.hum === true;
-      for (const k of ['hits', 'backs', 'bigs', 'jackpots']) if (!Number.isInteger(st[k]) || st[k] < 0) st[k] = 0;
+      for (const k of ['hits', 'backs', 'bigs', 'jackpots', 'plumBonuses']) if (!Number.isInteger(st[k]) || st[k] < 0) st[k] = 0;
       if (Array.isArray(d.recent)) recent = d.recent.filter(x => x && Number.isInteger(x.n) && Number.isInteger(x.bet) && Number.isInteger(x.won)).slice(0, 10)
         .map(x => ({ n: x.n, bet: x.bet, won: x.won, what: typeof x.what === 'string' ? x.what.replace(/[<>&]/g, '') : '' }));
     } catch (e) { /* no saving in this browser */ }
@@ -790,6 +803,33 @@ function makeSpinSim(){
       click(){ if (!live()) return; noise(now(), .03, { gain: .14, freq: 3200, q: 2 }); },
       clink(level){ if (!live()) return; const t = now(), f = 1700 + level * 1700;
         tone(f, t, .25, { gain: .12 }); tone(f * 2.76, t, .14, { gain: .05 }); tone(f * 1.5, t + .045, .22, { gain: .07 }); },
+      // Farts: two buzzy oscillators through a low filter, with a fast wobble in pitch and a flutter in loudness.
+      fart(t, dur, f){
+        const o = ac.createOscillator(), o2 = ac.createOscillator(), mix = ac.createGain(), fl = ac.createBiquadFilter(), g = ac.createGain();
+        const lfo = ac.createOscillator(), lg = ac.createGain(), am = ac.createOscillator(), ag = ac.createGain();
+        o.type = 'sawtooth'; o2.type = 'square';
+        o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + dur);
+        o2.frequency.setValueAtTime(f * 1.02, t); o2.frequency.exponentialRampToValueAtTime(f * .68, t + dur);
+        lfo.frequency.value = 18 + Math.random() * 22; lg.gain.value = f * .3; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+        mix.gain.value = .5; fl.type = 'lowpass'; fl.frequency.value = 450 + Math.random() * 500; fl.Q.value = 4;
+        const peak = .28;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .03);
+        g.gain.setValueAtTime(peak, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+        am.frequency.value = 8 + Math.random() * 9; ag.gain.value = peak * .45; am.connect(ag).connect(g.gain);
+        o.connect(mix); o2.connect(mix); mix.connect(fl).connect(g).connect(master);
+        for (const x of [o, o2, lfo, am]) { x.start(t); x.stop(t + dur + .05); }
+        noise(t, dur * .8, { type: 'bandpass', freq: 260, q: 1, gain: .06, attack: .02 });
+      },
+      farts(n){ if (!live()) return; let t = now() + .1;
+        for (let i = 0; i < n; i++) { const d = .25 + Math.random() * .6; S.fart(t, d, 70 + Math.random() * 90); t += d + .05 + Math.random() * .2; } },
+      // 10 seconds of them for the plum bonus: long and short, low and squeaky, with a big one to finish.
+      fartStorm(sec){ if (!live()) return; const t0 = now() + .1; let t = t0;
+        while (t < t0 + sec - 1.6) {
+          const squeak = Math.random() < .18, d = squeak ? .12 + Math.random() * .2 : .2 + Math.random() * 1;
+          S.fart(t, d, squeak ? 260 + Math.random() * 160 : 55 + Math.random() * 140);
+          t += d + Math.random() * .25;
+        }
+        S.fart(t + .1, 1.5, 58); },
       ratchet(){ if (!live()) return; noise(now(), .02, { gain: .22, freq: 1200 + Math.random() * 500, q: 3 }); },
       spring(){ if (!live()) return; const t = now();
         noise(t, .08, { gain: .3, type: 'lowpass', freq: 700 }); tone(560, t + .02, .3, { type: 'triangle', gain: .1, to: 170 }); },
@@ -1077,6 +1117,8 @@ function makeSpinSim(){
     const r = pending; pending = null; busy = false;
     $('spinBtn').textContent = 'SPIN'; $('spinBtn').classList.remove('stop'); $('emblem').classList.remove('fast'); discoMode(r.won ? 'party' : '', r.wins.some(w => w.sym === 'diamond') ? 5000 : r.won >= S.BIG * r.bet ? 3000 : 1600);
     showResult(r);
+    if (r.bonus) SFX.fartStorm(10);
+    else if (r.plums) SFX.farts(r.plums === 1 ? 1 : r.plums === 2 ? 3 : 4);
     if (r.won) startCount(r);
     else {
       showMoney(st.balance, 0);
@@ -1097,7 +1139,8 @@ function makeSpinSim(){
       SFX.siren(4.5); SFX.fanfare(true); SFX.coins(70, 4.5); FX.start(240, 4.5);
       $('cab').classList.add('jackpot'); clearTimeout(jackTimer); jackTimer = setTimeout(() => $('cab').classList.remove('jackpot'), 5000);
       setMsg('JACKPOT! ' + money(r.won), 'big pop', '3 × Diamond');
-    } else if (big) { SFX.fanfare(false); SFX.coins(40, 2.5); FX.start(80, 2.2); $('msg').classList.add('pop'); }
+    } else if (r.bonus) { SFX.coins(50, 3); FX.start(120, 3); $('msg').classList.add('pop'); }
+    else if (big) { SFX.fanfare(false); SFX.coins(40, 2.5); FX.start(80, 2.2); $('msg').classList.add('pop'); }
     else SFX.coins(Math.min(12, 2 + Math.round(r.won / r.bet)), .5);
     requestAnimationFrame(countStep);
   }
@@ -1117,6 +1160,10 @@ function makeSpinSim(){
     wins = r.wins; winT0 = performance.now() / 1000;
     if (!r.won) { setMsg(S.isOver(st) ? 'OUT OF CREDIT' : 'NO WIN · SPIN AGAIN', ''); return; }
     const big = r.won >= 20 * r.bet;
+    if (r.bonus && !r.wins.some(w => w.sym === 'diamond')) {
+      setMsg('💨 PLUM BONUS! ' + money(r.won), 'big pop', `3 plums on line ${r.plumLine + 1}: ${money(r.bonus)} bonus` + (r.won > r.bonus ? ` + ${money(r.won - r.bonus)} in line wins` : ''));
+      return;
+    }
     const head = (big ? 'BIG WIN ' : 'WIN ') + money(r.won);
     const detail = wn => `Line ${wn.line + 1}: ${wn.n} × ${S.NAMES[wn.sym]}${wn.wild ? ' with wild' : ''} · ${money(wn.pay)}`;
     if (wins.length === 1) { setMsg(head, big ? 'big' : 'win', detail(wins[0])); return; }
@@ -1256,13 +1303,16 @@ function makeSpinSim(){
     for (const s of S.SYMBOLS) rows.push(`<tr><td>${img(s) + img(s) + img(s)}</td><td>${S.NAMES[s]}${s === 'diamond' ? ' · jackpot' : ''}</td><td class="x">× ${S.PAYS[s]}</td></tr>`);
     rows.push(`<tr><td>${img('cherry') + img('cherry') + any}</td><td>Two cherries</td><td class="x">× ${S.CHERRY2}</td></tr>`);
     rows.push(`<tr><td>${img('cherry') + any + any}</td><td>One cherry, first reel</td><td class="x">× ${S.CHERRY1}</td></tr>`);
+    rows.push(`<tr><td>${img('plum') + img('plum') + img('plum')}</td><td>💨 <b>Plum bonus</b>: three real plums on a line you play (no wilds), once a spin, on top of the line win</td><td class="x">+ ${S.PLUM_BONUS} × coin</td></tr>`);
     $('payRows').innerHTML = rows.join('');
     $('minis').innerHTML = S.LINES.map((l, i) => `<div class="mini" style="color:${LINE_COLOURS[i]}">Line ${i + 1}<div class="g">` +
       [0, 1, 2].map(row => [0, 1, 2].map(r => `<i style="${l[r] === row ? 'background:' + LINE_COLOURS[i] : ''}"></i>`).join('')).join('') + '</div></div>').join('');
-    const rtp = S.exactLine().rtp;
+    const rtp = S.exactLine().rtp, x1 = S.exactSpin(1), x5 = S.exactSpin(5), pc = v => (v * 100).toFixed(1) + '%';
     $('rtpLine').innerHTML = `1 line plays the middle row, 3 lines add the top and bottom rows, 5 lines add both diagonals. ` +
-      `Over a long run this machine pays back <b>${(rtp * 100).toFixed(1)}%</b> of everything bet, on any number of lines, so the house keeps about ` +
-      `${Math.round((1 - rtp) * 100)} cents of every dollar. Every spin is random and doesn't depend on your bet. Pretend money only.`;
+      `Plums anywhere on the reels make rude noises 💨. The line wins alone pay back <b>${(rtp * 100).toFixed(1)}%</b> of everything bet over a long run, like a real casino machine. ` +
+      `The plum bonus is just for fun and makes this machine generous: with it, it pays back about <b>${pc(x5.rtp)}</b> on any number of lines, so here the player wins in the long run ` +
+      `(a plum bonus comes about once in ${Math.round(1 / x1.bonusOdds)} spins on 1 line, once in ${Math.round(1 / S.exactSpin(3).bonusOdds)} on 3 and once in ${Math.round(1 / x5.bonusOdds)} on 5). ` +
+      `Every spin is random and doesn't depend on your bet. Pretend money only.`;
   }
   function openModal(id){ $(id).hidden = false; $('casino').inert = true; const b = $(id).querySelector('button'); if (b) b.focus({ preventScroll: true }); $(id).querySelector('.card').scrollTop = 0; }
   function closeModal(id){ $(id).hidden = true; $('casino').inert = false; }
@@ -1472,7 +1522,7 @@ function makeSpinSim(){
       row('Your payback so far', pct(st.totalWon, st.totalBet)) +
       row('Spins that paid something', st.spins ? `${st.hits} (${pct(st.hits, st.spins)})` : '–') +
       row('Spins that paid the bet or more', st.spins ? `${st.backs} (${pct(st.backs, st.spins)})` : '–') +
-      row('Big wins (20 × the bet or more)', st.bigs) + row('Jackpots', st.jackpots) +
+      row('Big wins (20 × the bet or more)', st.bigs) + row('Jackpots', st.jackpots) + row('💨 Plum bonuses', st.plumBonuses) +
       row('Biggest win', money(st.biggest)) + row('Best net winnings', signed(st.best)) +
       row('Time played this visit', clock(playSecs));
     $('statsNote').innerHTML = `The machine pays back <b>${(rtp * 100).toFixed(1)}%</b> over a very long run. ` +

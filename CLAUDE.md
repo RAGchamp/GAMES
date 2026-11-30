@@ -79,6 +79,12 @@ with `SFX.ratchet` clicks; letting go at 60% or more spins (`spinPress(false, tr
 cycles through six colours (`@keyframes disco`) a sixth of a cycle behind its neighbour, so the colours chase round,
 and the box's outer glow changes colour (`glow`). `discoMode('fast')` while spinning, `'party'` after a win (1.6 s,
 3 s for a big win, 5 s for the jackpot).
+**Plums (29 Nov 2026, the owner's request, "just to make it funny").** Plums anywhere in the window make fart sounds
+(`r.plums` from `evaluate`; `SFX.farts(n)`: 1 plum 1, 2 plums 3, 3+ plums 4; `SFX.fart` is two buzzy oscillators, the
+only `square` one in the game). Three real plums (no wilds) on a played line give `PLUM_BONUS` (400) x the coin, once
+a spin, on top of the line win (`r.bonus`, `r.plumLine`, `st.plumBonuses`), with `SFX.fartStorm(10)`. This makes
+the machine pay back 242.5% (`exactSpin(n).rtp`; `lineRtp` is the line wins alone, still 96.01%; the bonus comes 1 in
+273 spins a line); the pay table reads the figures from `exactSpin`. Test: `node cdp.js plums.js`.
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
 false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,
