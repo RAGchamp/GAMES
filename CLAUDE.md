@@ -44,7 +44,7 @@ tests read-only peeks. Browser test: `node cdp.js phase2.js` (SPINS, W, H, DPR, 
 The sign first said SPIN in red on green; since 29 Nov 2026 (the owner's request) it says **Lucky Plums** in solid
 dark purple (`#4a0a78`, no gradient, shine or outline: the owner's later request) on a gold face (`gFace`); the text
 is spread to fit with `textLength` and `lengthAdjust="spacing"` (squeezing the glyphs made the letters run together).
-The game is still called Spin (title, portal).
+The browser tab title and the portal card say Lucky Plums too (the folder and file stay Spin).
 **Phase 3 (sound and celebration, 29 Nov 2026) is done.** `SFX` makes every sound with WebAudio (no files; started by
 the Yes tap): `clink`, `lever`, `tick` (one per symbol passing, at most every 35 ms), `thud`, `tease`, `note` (bells
 on a timer while a win counts up, `startCount` / `finishCount`), `coins`, `fanfare`, `siren`, `wah`, and `hum` (the
