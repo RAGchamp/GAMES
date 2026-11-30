@@ -80,17 +80,21 @@ cycles through six colours (`@keyframes disco`) a sixth of a cycle behind its ne
 and the box's outer glow changes colour (`glow`). `discoMode('fast')` while spinning, `'party'` after a win (1.6 s,
 3 s for a big win, 5 s for the jackpot).
 **Plums (29 Nov 2026, the owner's request, "just to make it funny").** Plums anywhere in the window make fart sounds
-(`r.plums` from `evaluate`; `SFX.farts(n)`: 1 plum 1, 2 plums 3, 3+ plums 4; `SFX.fart` is two buzzy oscillators, the
-only `square` one in the game). Three real plums (no wilds) on a played line give `PLUM_BONUS` (400) x the coin, once
-a spin, on top of the line win (`r.bonus`, `r.plumLine`, `st.plumBonuses`), with `SFX.fartStorm(10)`. This makes
+(`r.plums` from `evaluate`; one fart per plum, see below). Three real plums (no wilds) on a played line give
+`PLUM_BONUS` (400) x the coin, once a spin, on top of the line win (`r.bonus`, `r.plumLine`, `st.plumBonuses`). This makes
 the machine pay back 242.5% (`exactSpin(n).rtp`; `lineRtp` is the line wins alone, still 96.01%; the bonus comes 1 in
 273 spins a line); the pay table reads the figures from `exactSpin`. Test: `node cdp.js plums.js`.
-The fart sound is now the owner's own recording, `GAME-9-Spin/Fartz.m4a` (2.2 s; keep it next to `spin.html`, it is
-played with an `Audio` element so it works from file:// too). `startPlums(r)` plays it once per plum, one plum at a
-time (left to right, top to bottom), and the plum whose turn it is wiggles on the canvas (`wiggle`, drawn in `draw`
-with a 💨 puff); the plum bonus repeats it for 10 s at different speeds while the three bonus plums take turns. A new
-spin stops it (`stopPlums`), auto spin waits for it, mute silences it (the plums still wiggle). The made-up
-`SFX.fart` is only a fallback if the file can't be played.
+The fart sound is the owner's own recording, `GAME-9-Spin/Fartz.m4a`, and the plum bonus plays the owner's video
+`GAME-9-Spin/plum-bonus-3s.mp4` (3 s, 1280 x 720, with its own sound); keep both next to `spin.html` (they are played
+with `Audio` / `<video>` elements, so they work from file:// too). `startPlums(r)`: each plum on the reels gets 1 s of
+the recording (`FART_SECS`, cut with a quick fade) while it wiggles (`wiggle`, drawn in `draw` with a 💨 puff), one
+plum at a time, left to right and top to bottom. On a plum bonus, `popOut` first makes the character pop out of the
+middle bonus plum (`#plumPop`, z-index 45, grown from the cell's rect with the Web Animations API; that plum is hidden
+while it is out, `popCell`), play the video for 3 s and go back, on fixed timers (0.45 s + 3 s + 0.45 s), then the
+three bonus plums wiggle in turn. A new spin stops it all (`stopPlums`), auto spin waits for it, mute silences the
+farts and the video (the plums still wiggle). The made-up `SFX.fart` is only a fallback if the recording can't be
+played. Browser tests run muted (`--mute-audio` in `cdp.js`), so they can't be heard; headless Chrome plays the video
+slower than real time, which is why the game uses fixed timers rather than the video's end.
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
 false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,

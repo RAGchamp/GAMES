@@ -163,6 +163,10 @@
   .msg.pop{ animation:pop2 .5s ease-out; }
   @keyframes pop2{ 0%{ transform:scale(.7); } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
   #fx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:40; }
+  /* The plum bonus: the owner's video (plum-bonus-3s.mp4) pops out of the plum, plays, and goes back */
+  .plum-pop{ position:fixed; left:0; top:0; z-index:45; overflow:hidden; pointer-events:none; background:#000;
+    border:4px solid var(--gold-hi); border-radius:18px; box-shadow:0 0 40px #ffd60aaa, 0 12px 40px #000c; }
+  .plum-pop video{ display:block; width:100%; height:100%; object-fit:cover; }
   @media (prefers-reduced-motion:reduce){ .cab.jackpot, .msg.pop, .lever.pull .rod, .lever.pull .knob{ animation:none; } }
 
   .extras{ display:grid; grid-template-columns:1fr 1fr 2.8rem 2.8rem; gap:.5rem; margin-top:.55rem; }
@@ -208,6 +212,8 @@
     .row{ gap:.2rem; }
     .pm, .seg button{ width:2rem; height:2rem; }
     .gv{ min-width:2.9rem; font-size:.95rem; }
+    .msg{ font-size:.95rem; letter-spacing:.05em; }
+    .msg.big{ font-size:1.1rem; }
     .actions{ gap:.4rem; }
     .actions .side, .extras .side{ font-size:.74rem; letter-spacing:.03em; }
     .extras{ gap:.4rem; grid-template-columns:1fr 1fr 2.6rem 2.6rem; }
@@ -410,6 +416,7 @@
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="plum-pop" id="plumPop" hidden aria-hidden="true"><video id="plumVid" src="plum-bonus-3s.mp4" preload="auto" playsinline></video></div>
 
 <script id="sim">
 // The reel engine (Phase 1). No DOM here, so the machine can be tested in Node:
@@ -822,14 +829,6 @@ function makeSpinSim(){
       },
       farts(n){ if (!live()) return; let t = now() + .1;
         for (let i = 0; i < n; i++) { const d = .25 + Math.random() * .6; S.fart(t, d, 70 + Math.random() * 90); t += d + .05 + Math.random() * .2; } },
-      // 10 seconds of them for the plum bonus: long and short, low and squeaky, with a big one to finish.
-      fartStorm(sec){ if (!live()) return; const t0 = now() + .1; let t = t0;
-        while (t < t0 + sec - 1.6) {
-          const squeak = Math.random() < .18, d = squeak ? .12 + Math.random() * .2 : .2 + Math.random() * 1;
-          S.fart(t, d, squeak ? 260 + Math.random() * 160 : 55 + Math.random() * 140);
-          t += d + Math.random() * .25;
-        }
-        S.fart(t + .1, 1.5, 58); },
       ratchet(){ if (!live()) return; noise(now(), .02, { gain: .22, freq: 1200 + Math.random() * 500, q: 3 }); },
       spring(){ if (!live()) return; const t = now();
         noise(t, .08, { gain: .3, type: 'lowpass', freq: 700 }); tone(560, t + .02, .3, { type: 'triangle', gain: .1, to: 170 }); },
@@ -1005,27 +1004,66 @@ function makeSpinSim(){
     return true;
   }
 
-  // ---------- plums: the owner's fart recording (Fartz.m4a, next to this page), each plum wiggling in turn ----------
-  // One clip per plum, left to right and top to bottom; the plum bonus repeats it for 10 s, slightly overlapping and
-  // at different speeds, while the three bonus plums take turns. If the file can't be played, the made-up fart is used.
+  // ---------- plums: the owner's fart recording (Fartz.m4a) and plum bonus video (plum-bonus-3s.mp4) ----------
+  // Each plum on the reels gets 1 second of the recording while it wiggles, one plum at a time (left to right, top to
+  // bottom). The plum bonus first plays the video: the character pops out of the middle bonus plum, plays its 3 s
+  // (with its own sound) and goes back; then the three bonus plums wiggle in turn. Both files sit next to this page.
   const FART = new Audio('Fartz.m4a');
   FART.preload = 'auto';
-  let fartOk = true, fartLen = 2.2;          // seconds (the recording is 2.2 s)
+  let fartOk = true;
   FART.addEventListener('error', () => { fartOk = false; });
-  FART.addEventListener('loadedmetadata', () => { if (isFinite(FART.duration) && FART.duration > .1) fartLen = FART.duration; });
-  let plumRun = null, wiggle = null;          // wiggle: { r, row, t0, dur } of the plum wiggling now
-  function playFart(rate){
-    if (mute || !plumRun) return;
+  const FART_SECS = 1;                        // each plum's share of the recording
+  let plumRun = null, wiggle = null, popCell = null;   // wiggle: { r, row, t0, dur }; popCell: the plum hidden while the character is out
+  function playFart(run){
+    if (mute) return;
     if (!fartOk) { SFX.farts(1); return; }
     const a = FART.cloneNode();
-    a.playbackRate = rate; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+    a.playbackRate = .92 + Math.random() * .2; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
     a.volume = .9;
-    plumRun.audios.push(a);
+    run.audios.push(a);
     const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+    // cut it at 1 s with a quick fade
+    run.timers.push(setTimeout(() => {
+      let v = .9;
+      const f = setInterval(() => { v -= .15; if (v <= 0) { clearInterval(f); try { a.pause(); } catch (e) {} } else a.volume = v; }, 25);
+      run.timers.push(f);
+    }, (FART_SECS - .15) * 1000));
   }
   function stopPlums(){
-    if (plumRun) { plumRun.timers.forEach(clearTimeout); plumRun.audios.forEach(a => { try { a.pause(); } catch (e) {} }); }
-    plumRun = null; wiggle = null;
+    if (plumRun) {
+      plumRun.timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+      plumRun.audios.forEach(a => { try { a.pause(); } catch (e) {} });
+      if (plumRun.anim) try { plumRun.anim.cancel(); } catch (e) {}
+    }
+    const v = $('plumVid'); try { v.pause(); } catch (e) {}
+    $('plumPop').hidden = true;
+    plumRun = null; wiggle = null; popCell = null;
+  }
+  // Where a cell of the reels is on the screen
+  function cellRect(reel, row){
+    const c = cv.getBoundingClientRect(), k = c.width / G.w;
+    return { x: c.left + G.x(reel) * k, y: c.top + row * G.ch * k, w: G.rw * k, h: G.ch * k };
+  }
+  function popOut(run, reel, row, then){
+    const pop = $('plumPop'), vid = $('plumVid');
+    const W = Math.min(innerWidth * .92, 760), H = W * 9 / 16;
+    const X = (innerWidth - W) / 2, Y = Math.max(8, (innerHeight - H) / 2);
+    Object.assign(pop.style, { left: X + 'px', top: Y + 'px', width: W + 'px', height: H + 'px' });
+    const c = cellRect(reel, row);
+    const from = `translate(${c.x + c.w / 2 - (X + W / 2)}px, ${c.y + c.h / 2 - (Y + H / 2)}px) scale(${c.w / W})`, to = 'translate(0px, 0px) scale(1)';
+    popCell = { r: reel, row }; kick();
+    pop.hidden = false;
+    vid.muted = mute; vid.currentTime = 0;
+    const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {});
+    run.anim = pop.animate([{ transform: from, opacity: .4 }, { transform: to, opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.3, 1.45, .5, 1)', fill: 'forwards' });
+    let back = false;
+    const goBack = () => {
+      if (back || plumRun !== run) return; back = true;
+      run.anim = pop.animate([{ transform: to, opacity: 1 }, { transform: from, opacity: .4 }], { duration: 450, easing: 'cubic-bezier(.5, 0, .7, .4)', fill: 'forwards' });
+      run.timers.push(setTimeout(() => { if (plumRun !== run) return; pop.hidden = true; try { vid.pause(); } catch (e) {} popCell = null; kick(); then(); }, 460));
+    };
+    // fixed timing: 0.45 s out, the 3 s video, 0.45 s back (on a slow device that plays the video slowly, its end is cut)
+    run.timers.push(setTimeout(goBack, 450 + 3000));
   }
   function startPlums(r){
     stopPlums();
@@ -1033,22 +1071,21 @@ function makeSpinSim(){
     if (r.bonus) cells = S.LINES[r.plumLine].map((row, reel) => ({ r: reel, row }));
     else r.grid.forEach((col, reel) => col.forEach((x, row) => { if (x === 'plum') cells.push({ r: reel, row }); }));
     if (!cells.length) return;
-    const run = plumRun = { timers: [], audios: [], storm: !!r.bonus, plays: 0, cells: cells.length };
-    const t0 = performance.now();
+    const run = plumRun = { timers: [], audios: [], bonus: !!r.bonus, plays: 0, pops: 0, cells: cells.length, anim: null };
     let k = 0;
     const finish = () => { if (plumRun === run) { plumRun = null; wiggle = null; kick(); } };
     const step = () => {
       if (plumRun !== run) return;
-      if (r.bonus ? performance.now() - t0 > 10000 - fartLen * 500 : k >= cells.length) { finish(); return; }
-      const c = cells[k % cells.length]; k++;
-      const rate = r.bonus ? .75 + Math.random() * .6 : .92 + Math.random() * .2, len = fartLen / rate;
+      if (k >= cells.length) { finish(); return; }
+      const c = cells[k++];
       run.plays++;
-      playFart(rate);
-      wiggle = { r: c.r, row: c.row, t0: performance.now() / 1000, dur: len };
+      playFart(run);
+      wiggle = { r: c.r, row: c.row, t0: performance.now() / 1000, dur: FART_SECS };
       kick();
-      run.timers.push(setTimeout(step, (r.bonus ? len * .7 : len + .12) * 1000));
+      run.timers.push(setTimeout(step, (FART_SECS + .12) * 1000));
     };
-    run.timers.push(setTimeout(step, 150));
+    if (r.bonus) { run.pops++; run.timers.push(setTimeout(() => popOut(run, 1, S.LINES[r.plumLine][1], step), 250)); }
+    else run.timers.push(setTimeout(step, 150));
   }
 
   // ---------- drawing ----------
@@ -1082,6 +1119,7 @@ function makeSpinSim(){
             }
           }
         }
+        if (popCell && !re.anim && popCell.r === re.r && popCell.row === Math.round(i - re.p) + 1) continue;   // out in the pop-up
         if (sc === 1 && !rot) ctx.drawImage(blur ? SPR[sym].blur : SPR[sym].sharp, x, y);
         else {
           ctx.save(); ctx.translate(x + rw / 2, y + ch / 2); ctx.rotate(rot); ctx.scale(sc, sc);
@@ -1223,7 +1261,7 @@ function makeSpinSim(){
     if (!r.won) { setMsg(S.isOver(st) ? 'OUT OF CREDIT' : 'NO WIN · SPIN AGAIN', ''); return; }
     const big = r.won >= 20 * r.bet;
     if (r.bonus && !r.wins.some(w => w.sym === 'diamond')) {
-      setMsg('💨 PLUM BONUS! ' + money(r.won), 'big pop', `3 plums on line ${r.plumLine + 1}: ${money(r.bonus)} bonus` + (r.won > r.bonus ? ` + ${money(r.won - r.bonus)} in line wins` : ''));
+      setMsg('💨 PLUM BONUS ' + money(r.won), 'big pop', `3 plums: ${money(r.bonus)} bonus` + (r.won > r.bonus ? ` + ${money(r.won - r.bonus)} line win` : ''));
       return;
     }
     const head = (big ? 'BIG WIN ' : 'WIN ') + money(r.won);
@@ -1349,6 +1387,7 @@ function makeSpinSim(){
   $('muteBtn').onclick = () => {
     mute = !mute; SFX.init(); SFX.setMuted(mute); SFX.hum(humOn && !mute);
     if (mute && plumRun) plumRun.audios.forEach(a => { try { a.pause(); } catch (e) {} });
+    $('plumVid').muted = mute;
     if (!mute) SFX.click();
     showSound(); save();
   };
@@ -1749,7 +1788,8 @@ function makeSpinSim(){
 
   // For the browser tests: read-only peeks at the game.
   window.SPIN_UI = { state: () => JSON.parse(JSON.stringify(st)), busy: () => busy || !!counting, bet: () => ({ coin, lines }), auto: () => auto && { ...auto }, play: () => playSecs,
-                     plums: () => ({ running: !!plumRun, plays: plumRun ? plumRun.plays : 0, wiggle: wiggle && { r: wiggle.r, row: wiggle.row }, fartOk, fartLen }),
+                     plums: () => ({ running: !!plumRun, plays: plumRun ? plumRun.plays : 0, wiggle: wiggle && { r: wiggle.r, row: wiggle.row }, fartOk,
+                       popped: !$('plumPop').hidden, popCell: popCell && { ...popCell } }),
                      grid: () => S.windowAt(reels.map(re => re.stop)) };
 })();
 </script>
