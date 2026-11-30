@@ -13,13 +13,12 @@ Games written with Claude Code, linked from the portal page `index.html`. Each g
 | Game 6: Snooker | `GAME-6-Snooker/` | `info/SNOOKER-GAME-PLAN.html`, `info/HOW-SNOOKER-WORKS.html` |
 | Game 7: Play with a Friend | `GAME-7-With-friend/` | `info/PLAY-WITH-A-FRIEND.html`, `info/HOW-PLAY-WITH-A-FRIEND-WORKS.html` |
 | Game 8: Profit | `GAME-8-Profit/` | `info/PROFIT-GAME-PLAN.html`, `info/HOW-PROFIT-WORKS.html` (and the player's guide `GAME-8-Profit/HOW-TO-PLAY-PROFIT.html`) |
-| Game 9: Spin | `GAME-9-Spin/` | `info/SPIN-PLAN.html` (planned 29 Nov 2026) |
+| Game 9: Lucky Plums (Spin) | `GAME-9-Spin/` | `info/SPIN-PLAN.html`, `info/HOW-SPIN-WORKS.html` |
 
 **Game 9: Spin (`GAME-9-Spin/spin.html`, planned 29 Nov 2026).** A casino-style slot machine played with pretend
 money: $100 start, choice of bets, net winnings (balance − $100) always shown at the top, WebAudio sounds. On load a
 pink pop-up asks the player to confirm they are 18 or older; "No" shows "This game is only for players 18 and above"
-and the machine never opens (the casino stays `inert` until "Yes"). Only that age check and a welcome screen are
-built. The plan's decisions (section 11) were agreed 29 Nov 2026: 3 reels × 3 rows with up to 5 lines; coins $0.25,
+and the machine never opens (the casino stays `inert` until "Yes"). The plan's decisions (section 11) were agreed 29 Nov 2026: 3 reels × 3 rows with up to 5 lines; coins $0.25,
 $0.50, $1, $2, $5 on 1, 3 or 5 lines; about 96% payback; when the money runs out it's game over and Start again
 resets to $100 (no refills); the age check asks on every visit and remembers nothing; a ⭐ wild (any symbol but 💎,
 doubles the win) and no bonus feature; a casino hum, off by default.
@@ -99,6 +98,13 @@ three bonus plums wiggle in turn. A new spin stops it all (`stopPlums`), auto sp
 farts and the video (the plums still wiggle). The made-up `SFX.fart` is only a fallback if the recording can't be
 played. Browser tests run muted (`--mute-audio` in `cdp.js`), so they can't be heard; headless Chrome plays the video
 slower than real time, which is why the game uses fixed timers rather than the video's end.
+
+**Phase 6 (29 Nov 2026) is done:** the portal card, called **Lucky Plums** on the Games home page at the owner's request
+(the folder, file and plan keep the name Spin), and `info/HOW-SPIN-WORKS.html` ("How Lucky Plums works"). Its demos copy
+`COUNTS`, `PAYS`, `CHERRY2`, `CHERRY1`, `WILD_MULT`, `PLUM_BONUS`, `buildStrip` and `lineWin` from the `sim` script and
+`drawSymbol` (with `rr`, `leaf`, `ball`) from `game-ui`; change them there too if those change, along with the quoted
+figures (96.01%, 242.5%, 1 in 273). Test: `node cdp.js phase6.js`. All six phases are built; the owner's phone test
+of Phase 5 is still to come.
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
 false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,

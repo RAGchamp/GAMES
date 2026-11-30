@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Lucky Plums Works</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!--
+  How Spin works: the "How it works" page for Game 9 (Phase 6 of the Spin plan). Same layout as HOW-PROFIT-WORKS.html.
+  It explains how the reel strips set the odds, why the house wins in the long run (and why the plum bonus turns that
+  round), how a spin is chosen and animated, the look and sounds, and what Claude Code built, with a dated timeline.
+  The demos copy from GAME-9-Spin/spin.html: COUNTS, PAYS, CHERRY2, CHERRY1, WILD_MULT, PLUM_BONUS, buildStrip and lineWin
+  from the "sim" script, and drawSymbol (with rr, leaf, ball) from the "game-ui" script. If those change, change them
+  here too, along with the quoted figures (96.01%, 242.5%, 1 in 273).
+-->
+<style>
+  :root{
+    --biz-blue:#0d6efd; --biz-blue-dark:#084298; --biz-yellow:#ffc107; --biz-red:#dc3545; --biz-green:#198754;
+    --nav-blue:#04264d; --nav-yellow:#ffd60a; --plum:#4a0a78; --felt:#0b3d2e; --gold:#e9c46a;
+  }
+  body{ background:#f7f8fa; margin:0; }
+  .topnav{ position:sticky; top:0; z-index:1030; background:var(--nav-blue); color:var(--nav-yellow);
+    padding:.9rem 1.5rem; display:flex; justify-content:space-between; align-items:center; box-shadow:0 .15rem .5rem rgba(0,0,0,.25); }
+  .topnav .brand{ display:inline-flex; align-items:center; text-decoration:none; }
+  .topnav .brand-logo{ height:44px; width:auto; display:block; }
+  .topnav .tagline{ font-weight:600; font-size:1.05rem; color:var(--nav-yellow); letter-spacing:.15em; word-spacing:.6em; font-style:italic; }
+  @media (max-width:576px){ .topnav{ flex-direction:column; text-align:center; gap:.4rem; padding:.75rem 1rem; position:static; } }
+  .step-num{ display:inline-flex; align-items:center; justify-content:center; width:1.9rem; height:1.9rem; border-radius:50%;
+    background:var(--biz-yellow); color:#2b2b2b; font-weight:800; font-size:.95rem; margin-right:.55rem; flex:none; }
+  .step-title{ display:flex; align-items:center; font-weight:700; font-size:1.1rem; margin-bottom:.75rem; }
+  .step-card{ border:2px solid #c9d3e3; border-radius:.6rem; }
+  .ctrl-label{ font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6c757d; margin-bottom:.25rem; display:block; }
+  .about-box{ background:#fde2ec; border:2px solid #f5a3c0; border-radius:.6rem; padding:.9rem 1.1rem; }
+  .about-box h2{ font-size:1.05rem; font-weight:700; color:#8a1f4a; margin-bottom:.4rem; }
+  .about-box p{ font-size:.92rem; color:#3b2a31; }
+  .facts{ display:flex; flex-wrap:wrap; gap:.6rem; }
+  .fact{ flex:1 1 140px; background:#fff; border:2px solid #dde3ec; border-radius:.6rem; padding:.5rem .75rem; }
+  .fact .val{ font-size:1.35rem; font-weight:800; line-height:1.15; color:var(--nav-blue); }
+  .fact .lbl{ font-size:.75rem; color:#5a6475; }
+  pre.code{ background:#0f1b2d; color:#d7e3f4; border-radius:.5rem; padding:.7rem .9rem; font-size:.8rem; margin:0; white-space:pre-wrap; }
+  pre.code .c{ color:#8fa7c7; }
+  table.ref th{ background:#eef3fb; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+  table.ref td, table.ref th{ font-size:.88rem; vertical-align:top; }
+  .demo{ background:#fff; border:2px dashed #9ec5fe; border-radius:.6rem; padding:.75rem .9rem; }
+  .demo h3{ font-size:.95rem; font-weight:800; color:var(--biz-blue-dark); margin:0 0 .4rem; }
+  .demo canvas{ width:100%; display:block; border-radius:.45rem; background:#0b3d2e; }
+  .demo label{ font-size:.8rem; font-weight:700; color:#3b4656; display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-top:.4rem; }
+  .demo input[type=range]{ width:100%; }
+  .demo select{ font-size:.85rem; }
+  .read{ font-size:.9rem; font-weight:700; }
+  .flow{ display:flex; flex-wrap:wrap; align-items:stretch; gap:.4rem; }
+  .flow .box{ flex:1 1 130px; background:#eef3fb; border:2px solid #c9d3e3; border-radius:.5rem; padding:.45rem .6rem; font-size:.84rem; }
+  .flow .box b{ display:block; color:var(--nav-blue); }
+  .flow .arrow{ align-self:center; font-weight:800; color:#6c757d; }
+  @media (max-width:700px){ .flow .arrow{ display:none; } }
+  .timeline td:first-child{ white-space:nowrap; }
+  .tag{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; color:#fff; background:#6c757d; white-space:nowrap; }
+  .tag.chg{ background:var(--biz-red); }
+  .num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .sym{ width:1.6rem; height:1.6rem; vertical-align:middle; }
+  .btn-run{ font-size:.8rem; font-weight:800; border-radius:2rem; padding:.25rem .9rem; background:var(--plum); color:#fff; border:0; }
+  footer{ background:var(--nav-blue); }
+  footer a{ color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <a class="brand" href="../index.html"><img class="brand-logo" src="../logo.svg" alt="RAG Champ"></a>
+  <div class="tagline">AI Games Portal</div>
+</div>
+
+<main class="container my-4">
+
+  <div class="about-box mb-4">
+    <h2>What is this page and how does AI play a part?</h2>
+    <p class="mb-0">This page explains how <strong>Game 9: Lucky Plums</strong> (the slot machine in <code>GAME-9-Spin</code>) works inside: how the reel strips decide the odds, why a slot machine's house always wins in the long run (and why the plum bonus turns that round here), how a spin is chosen and animated, and how the look and sounds are made. Claude Code (an AI coding agent) wrote the whole game from a <a href="SPIN-PLAN.html">plan</a>, with the owner asking for changes along the way. <strong>Players don't need any AI to play.</strong> It is played with <strong>pretend money only</strong>, for players 18 and above. The demos below use the game's own reel strips, pay table and symbol drawings.</p>
+  </div>
+
+  <h1 class="h3 fw-bold mb-1">🎰 How Lucky Plums Works</h1>
+  <p class="text-muted mb-3"><a href="../GAME-9-Spin/spin.html">▶ Play Lucky Plums</a> · <a href="SPIN-PLAN.html">📋 The development plan</a> · <a href="../index.html">🏠 Games Home</a></p>
+
+  <div class="facts mb-4">
+    <div class="fact"><div class="val">1 file</div><div class="lbl"><code>spin.html</code>, plus the owner's fart recording and plum bonus video; no libraries</div></div>
+    <div class="fact"><div class="val">≈ 1,800</div><div class="lbl">lines in 2 scripts: the reel engine and the machine on screen</div></div>
+    <div class="fact"><div class="val">3 × 32</div><div class="lbl">reels of 32 stops each: 32,768 ways the reels can stop</div></div>
+    <div class="fact"><div class="val">96.01%</div><div class="lbl">what the line wins pay back over a long run, counted exactly</div></div>
+    <div class="fact"><div class="val">242.5%</div><div class="lbl">with the plum bonus added: here the player wins in the long run</div></div>
+    <div class="fact"><div class="val">$100</div><div class="lbl">of pretend money to start; bets from $0.25 to $25 a spin</div></div>
+  </div>
+
+  <!-- 1. Reel strips -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">1</span>The reel strips decide the odds</div>
+      <p>Each reel is a loop of <b>32 symbols</b>. When you press SPIN, each reel stops at one of its 32 places, all equally likely, and the symbol at that place is the middle row; the ones above and below fill the top and bottom rows. So the chance of a symbol landing on a line is simply <b>how many of it are on the strip ÷ 32</b>, and the chance of three in a row is the three reels' chances multiplied. A machine is made generous or mean by choosing how many of each symbol go on each reel: Lucky Plums has only one diamond per reel, but six cherries.</p>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="demo">
+            <h3>Try it: change how many of a symbol are on each reel</h3>
+            <canvas id="stripCv" width="700" height="150" aria-label="The three reel strips, with the chosen symbol picked out"></canvas>
+            <label>Symbol <select id="labSym" class="form-select form-select-sm w-auto"></select></label>
+            <label>On reel 1 <span id="lab0v"></span></label><input type="range" id="lab0" min="0" max="10" step="1">
+            <label>On reel 2 <span id="lab1v"></span></label><input type="range" id="lab1" min="0" max="10" step="1">
+            <label>On reel 3 <span id="lab2v"></span></label><input type="range" id="lab2" min="0" max="10" step="1">
+            <p class="small text-muted mb-0 mt-1">(Adding a symbol takes the place of a lemon, so each reel keeps 32 stops.) <button class="btn-run ms-1" id="labReset">Back to the game's reels</button></p>
+            <p class="read mb-0 mt-2" id="labRead"></p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <span class="ctrl-label">The pay table (from spin.html)</span>
+          <table class="table table-sm table-bordered ref bg-white mb-2" id="payTbl"></table>
+          <p class="small mb-0">A <b>wild star</b> stands in for any symbol except the diamond and doubles the line's win. The exact payback is worked out by trying every combination of symbols on a line, weighted by how often it comes up (<code>exactLine</code>), and checked against all 32,768 ways the three reels can stop. Every line has the same odds, so the payback is the same on 1, 3 or 5 lines.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. The house edge -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">2</span>Why the house wins in the long run (and why it doesn't here)</div>
+      <p>The line wins pay back <b>96.01%</b> of what is bet. That doesn't mean you lose 4 cents on every dollar: wins come in lumps, so over a few spins you can be well ahead or well behind. But over thousands of spins the lumps even out and the 4% edge shows, which is how real casinos make money. The owner then added the <b>plum bonus</b> just for fun (section 3). It's worth so much that the machine pays back <b>242.5%</b>, so with it a player wins in the long run.</p>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="demo">
+            <h3>Try it: 20 players each start with $100 and bet $1 a spin on one line</h3>
+            <canvas id="runCv" width="700" height="280" aria-label="Each player's balance spin by spin"></canvas>
+            <label>Spins each <span id="runNv"></span></label><input type="range" id="runN" min="0" max="5" step="1" value="2">
+            <label class="justify-content-start"><input type="checkbox" id="runBonus"> Include the plum bonus</label>
+            <p class="small mb-0 mt-1"><button class="btn-run" id="runAgain">New players</button></p>
+            <p class="read mb-0 mt-2" id="runRead"></p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <span class="ctrl-label">What to look for</span>
+          <ul class="small">
+            <li>With a few <b>hundred spins</b>, some players are ahead and some behind. Luck dominates.</li>
+            <li>With <b>thousands of spins</b> and no bonus, nearly everyone drifts down, about $4 for every $100 bet. A player who hits a seven or a diamond line jumps up, but the drift catches up.</li>
+            <li>Turn on the <b>plum bonus</b> and the drift reverses: three plums come about once in 273 spins on a line and pay 400 coins.</li>
+            <li>A player whose balance can't cover the next bet stops. That's the game-over card in the game.</li>
+          </ul>
+          <p class="small mb-0">These players use the game's own reel strips and pay table, with random stops from a seeded generator so a run can be repeated. The machine shows your own payback so far in <b>STATS</b>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. The plums -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">3</span>The plums</div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <p class="small">At the owner's request, "just to make it funny":</p>
+          <ul class="small">
+            <li><b>Every purple plum</b> the reels show (anywhere among the 9 symbols) plays 1 second of the owner's own fart recording while that plum wiggles, with a little 💨 puff. With several plums they take turns, left to right.</li>
+            <li><b>Three real plums in a row on a line you play</b> (a wild star doesn't count) win the <b>plum bonus</b>: 400 times your coin, once a spin, on top of the normal line win ($100 at a $0.25 coin, up to $2,000 at $5).</li>
+            <li>For the bonus, the plum character in the owner's 3-second video <b>pops out</b> of the middle plum, grows over the machine, plays, and goes back in. Then the three bonus plums wiggle in turn.</li>
+          </ul>
+          <p class="small mb-0">The owner first asked for a flat $500 bonus. That would have been worth more than seven times the bet on small bets, so it was agreed to scale it with the coin instead.</p>
+        </div>
+        <div class="col-lg-6">
+          <span class="ctrl-label">The sums</span>
+<pre class="code">plums on the reels:  5 · 6 · 4  (of 32 each)
+three on a line:     5 × 6 × 4 / 32,768
+                   = 120 / 32,768 ≈ 1 in 273
+
+bonus worth a line:  400 × 1/273 ≈ 1.465 coins
+                     <span class="c">// per coin bet, on any number of lines</span>
+line wins pay back           96.01%
++ the plum bonus          + 146.48%
+= the whole machine         242.5%</pre>
+          <p class="small mt-2 mb-0">On 3 lines a bonus comes about once in 91 spins, on 5 lines once in 55, but the bet is 3 or 5 times bigger, so the payback stays 242.5%. A million simulated spins gave 242.9%.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. A spin -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">4</span>What happens when you press SPIN</div>
+      <div class="flow mb-3">
+        <div class="box"><b>1. The result is decided</b>Each reel's stop is picked at once from the browser's secure random numbers (<code>crypto.getRandomValues</code>), never from the bet or how you're doing. The bet is taken and the result saved.</div>
+        <div class="arrow">→</div>
+        <div class="box"><b>2. The reels spin</b>A small kick back, a quick speed-up, a fast cruise at about 40 symbols a second, then a slow 1.5-second slow-down and a little bounce. Reels stop at about 2.4, 3.1 and 3.8 seconds.</div>
+        <div class="arrow">→</div>
+        <div class="box"><b>3. The win is paid</b>Winning symbols pulse, the message strip names each winning line, and the win counts up into your balance with bells. Big wins and the jackpot get a show.</div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <p class="small"><b>Landing exactly.</b> The animation decides how far each reel must travel and counts the distance down, switching from "where the reel was" to "counting down to the stop" while the reel is a blur. So any spin length lands exactly on the chosen stop. Press the button again (it says STOP) and the reels drop straight into place.</p>
+          <p class="small mb-0"><b>The tease.</b> When the first two reels could make a top win (diamonds, sevens, bars or wilds) on a line you play, the third reel spins 1.6 seconds longer with a rising tone and "COME ON…". It only changes how the spin looks and sounds; the result was already fixed.</p>
+        </div>
+        <div class="col-lg-6">
+<pre class="code"><span class="c">// from spin.html: a spin, in short</span>
+const r = S.play(st, coin, lines);   <span class="c">// stops, wins, balance</span>
+save();                              <span class="c">// fixed now</span>
+reels.forEach((re, i) =>
+  startReel(re, r.stops[i], 2.4 + .7 * i));
+<span class="c">// when the last reel stops: count up r.won,</span>
+<span class="c">// light the lines, wiggle the plums</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Look and sound -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">5</span>The casino look, the sounds and phones</div>
+      <ul class="small mb-0">
+        <li><b>The emblem</b> at the top is drawn in SVG: a gold sign reading "Lucky Plums" with chasing bulbs, among a turning roulette wheel, playing cards, dice, chip stacks, gold coins, stars and a little 777 machine. The bulbs and the wheel speed up while the reels spin.</li>
+        <li><b>The symbols</b> (diamond, wild star, seven, bar, bell, plum, orange, lemon, cherry) are drawn in code on a canvas: once sharp and once blurred for spinning. The table in section 1 uses the same drawings.</li>
+        <li><b>Disco lights</b> ring the reels: each bulb cycles through six colours a step behind its neighbour, so the colours chase round, faster while spinning and wild after a win.</li>
+        <li><b>The lever</b> on the side can be grabbed and pulled down with the mouse or a finger; let go most of the way down and it spins.</li>
+        <li><b>The sounds</b> are made with the browser's WebAudio as the game runs: clinks when the bet changes, the lever's ratchet and spring, a tick for each symbol passing, a thud for each reel, bells while a win counts up, a fanfare and falling coins for a big win, a siren for the jackpot, a "wah-wah" when the money runs out, and a quiet casino hum you can turn on. The farts and the plum bonus video are the owner's own files.</li>
+        <li><b>On phones</b> the whole machine fits the screen. Held sideways, the reels go on the left and the controls on the right. The Full screen button pins the game over the window on iPhones, which have no full screen for web pages.</li>
+        <li><b>Safe play:</b> the 18+ check on every visit, pretend money only, the payback shown on the pay table, and a time check every 15 minutes with this visit's results.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 6. What Claude Code built -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">6</span>What Claude Code built, and how it was checked</div>
+      <p class="small">Claude Code wrote the game from the plan; no code was borrowed. The game file has two scripts:</p>
+      <div class="flow mb-3">
+        <div class="box"><b>sim: the reel engine</b>The symbols, reel strips, lines, pay table, wilds, the plum bonus, the money and the exact payback counts. It draws nothing, so test programs can play millions of spins without a browser.</div>
+        <div class="arrow">→</div>
+        <div class="box"><b>game-ui: the machine</b>The age check, the emblem, the canvas reels, the controls, sounds, the count-up and shows, auto spin, stats, the time check, the plums, the lever, the disco lights, phones and saving.</div>
+      </div>
+
+      <span class="ctrl-label">Timeline (all on 29 Nov 2026)</span>
+      <p class="small mb-2"><span class="tag chg">decided</span> and <span class="tag chg">changed</span> mark choices the owner made.</p>
+      <div class="table-responsive">
+      <table class="table table-sm table-bordered ref timeline mb-3 bg-white">
+        <thead><tr><th>Step</th><th>What was built</th></tr></thead>
+        <tbody>
+          <tr><td>Plan</td><td><b>The plan</b> and the pink <b>18+ age check</b>: answering No shows "This game is only for players 18 and above". <span class="tag chg">decided</span> 3 reels and 5 lines, coins $0.25–$5 on 1, 3 or 5 lines, about 96% payback, game over and Start again when the money runs out, the age check on every visit, a wild star but no bonus, a casino hum off by default.</td></tr>
+          <tr><td>Phase 1</td><td><b>The reel engine:</b> strips tuned to an exact 96.01% payback, checked by counting all 32,768 stops and by a million simulated spins.</td></tr>
+          <tr><td>Phase 2</td><td><b>The machine:</b> canvas reels, bets, net winnings at the top, the pay table and the game-over card. <span class="tag chg">changed</span> The plain SPIN header became a casino emblem, at the owner's request.</td></tr>
+          <tr><td>Phase 3</td><td><b>Sound and celebration:</b> every sound, the count-up, big-win and jackpot shows, the lever. <span class="tag chg">changed</span> Faster, longer spins that slow down gradually, and no coloured win lines.</td></tr>
+          <tr><td>Phase 4</td><td><b>Extras:</b> auto spin with stop rules, the stats card and the 15-minute time check.</td></tr>
+          <tr><td>Phase 5</td><td><b>Phones:</b> fitting every screen, the sideways layout, full screen with the iPhone stand-in. Testing found and fixed a time-check bug.</td></tr>
+          <tr><td>Extras</td><td><span class="tag chg">changed</span> At the owner's requests: a <b>lever you can pull down</b>; <b>disco lights</b> round the reels; <b>plums</b> that make fart sounds and the <b>plum bonus</b> (400 × the coin); the owner's own <b>fart recording</b> with each plum wiggling in turn, cut to 1 second; the owner's <b>plum bonus video</b> popping out of the plum; and the sign changed to <b>"Lucky Plums"</b> in dark purple on gold.</td></tr>
+          <tr><td>Phase 6</td><td>This page and the portal card. <span class="tag chg">changed</span> The game is called <b>Lucky Plums</b> on the Games home page.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <span class="ctrl-label">How it was checked</span>
+      <ul class="small mb-0">
+        <li><b>Node tests</b> play the reel engine without a browser: the exact payback (96.01%, and 242.5% with the bonus) on 1, 3 and 5 lines, a million seeded spins agreeing with it, every pay-table line possible, the wild and plum rules, and thousands of games with random bets balancing to the cent.</li>
+        <li><b>A test browser</b> played the machine through its buttons: hundreds of spins with the balance and net winnings checked after every one, the age check, reloads, the pay table, game over, every sound (counted, with the test browser muted), the jackpot and plum bonus (forced by feeding chosen stops), auto spin, stats, the time check, the lever drag, and 11 screen sizes from a sideways phone to a wide monitor.</li>
+        <li><b>People</b>: the owner played it and asked for the changes in the timeline.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="text-center my-4">
+    <a class="btn btn-lg fw-bold text-white px-4" style="background:#4a0a78;border:3px solid #ffd60a;border-radius:2rem;color:#ffd60a!important" href="../GAME-9-Spin/spin.html">▶ Play Lucky Plums</a>
+    <a class="btn btn-lg fw-bold px-4 ms-2 mt-2 mt-sm-0" style="border:2px solid #04264d;color:#04264d;border-radius:2rem" href="../index.html">🏠 Games Home</a>
+  </div>
+  <p class="small text-muted text-center">Everything written with Claude Code. Pretend money only; for players 18 and above.</p>
+
+</main>
+
+<footer class="text-white py-4 mt-5">
+  <div class="container text-center small">AI Games Portal · How Lucky Plums works · <a href="../GAME-9-Spin/spin.html">🎰 Play Lucky Plums</a> · <a href="SPIN-PLAN.html">📋 Spin plan</a> · <a href="HOW-PROFIT-WORKS.html">💡 How Profit works</a> · <a href="../index.html">🏠 Games Home</a></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // ---------- From spin.html (the sim script) ----------
+  const SYMBOLS = ['diamond', 'wild', 'seven', 'bar', 'bell', 'plum', 'orange', 'lemon', 'cherry'];
+  const NAMES = { diamond: 'Diamond', wild: 'Wild star', seven: 'Seven', bar: 'Bar', bell: 'Bell', plum: 'Plum', orange: 'Orange', lemon: 'Lemon', cherry: 'Cherry' };
+  const PAYS = { diamond: 500, wild: 200, seven: 100, bar: 40, bell: 20, plum: 14, orange: 10, lemon: 8, cherry: 6 };
+  const CHERRY2 = 2, CHERRY1 = 1, WILD_MULT = 2, PLUM_BONUS = 400;
+  const COUNTS = [
+    { diamond: 1, wild: 1, seven: 2, bar: 3, bell: 4, plum: 5, orange: 5, lemon: 5, cherry: 6 },
+    { diamond: 1, wild: 1, seven: 2, bar: 2, bell: 3, plum: 6, orange: 5, lemon: 6, cherry: 6 },
+    { diamond: 1, wild: 1, seven: 1, bar: 4, bell: 4, plum: 4, orange: 3, lemon: 8, cherry: 6 },
+  ];
+  function buildStrip(counts){
+    const total = SYMBOLS.reduce((t, s) => t + (counts[s] || 0), 0), spots = [];
+    SYMBOLS.forEach((s, i) => {
+      const c = counts[s] || 0;
+      for (let k = 0; k < c; k++) spots.push({ s, at: (k + 0.5 + i * 0.37) * total / c % total });
+    });
+    spots.sort((a, b) => a.at - b.at || SYMBOLS.indexOf(a.s) - SYMBOLS.indexOf(b.s));
+    return spots.map(p => p.s);
+  }
+  function lineWin(a, b, c){
+    const t = [a, b, c];
+    let best = { mult: 0 };
+    const take = w => { if (w.mult > best.mult) best = w; };
+    if (a === 'diamond' && b === 'diamond' && c === 'diamond') take({ mult: PAYS.diamond });
+    if (a === 'wild' && b === 'wild' && c === 'wild') take({ mult: PAYS.wild });
+    const wild = t.includes('wild');
+    for (const s of t) {
+      if (s === 'wild' || s === 'diamond') continue;
+      if (t.every(x => x === s || x === 'wild')) take({ mult: PAYS[s] * (wild ? WILD_MULT : 1) });
+    }
+    const ch = x => x === 'cherry' || x === 'wild';
+    if (ch(a) && ch(b) && (a === 'cherry' || b === 'cherry')) take({ mult: CHERRY2 * (a === 'wild' || b === 'wild' ? WILD_MULT : 1) });
+    if (a === 'cherry') take({ mult: CHERRY1 });
+    return best;
+  }
+  // ---------- From spin.html (game-ui): the symbol drawings ----------
+  function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function leaf(c, x, y, s, ang){
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.fillStyle = '#2e9e3e'; c.beginPath(); c.ellipse(s * .16, 0, s * .17, s * .07, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#1b6b27'; c.lineWidth = s * .015; c.beginPath(); c.moveTo(0, 0); c.lineTo(s * .3, 0); c.stroke();
+    c.restore();
+  }
+  function ball(c, x, y, r, light, dark){
+    const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+    g.addColorStop(0, light); g.addColorStop(1, dark);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  }
+  function drawSymbol(c, sym, cx, cy, s){
+    c.save(); c.translate(cx, cy);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    switch (sym) {
+      case 'cherry': {
+        c.strokeStyle = '#3f7d20'; c.lineWidth = s * .045;
+        c.beginPath(); c.moveTo(-s * .2, s * .12); c.quadraticCurveTo(-s * .12, -s * .2, s * .08, -s * .33); c.stroke();
+        c.beginPath(); c.moveTo(s * .2, s * .16); c.quadraticCurveTo(s * .16, -s * .15, s * .08, -s * .33); c.stroke();
+        leaf(c, s * .08, -s * .33, s, -0.4);
+        ball(c, -s * .2, s * .2, s * .17, '#ff8a8a', '#b0001a');
+        ball(c, s * .2, s * .24, s * .17, '#ff8a8a', '#b0001a');
+        break;
+      }
+      case 'lemon': {
+        c.rotate(-0.35);
+        const g = c.createRadialGradient(-s * .1, -s * .1, s * .05, 0, 0, s * .4);
+        g.addColorStop(0, '#fff7a0'); g.addColorStop(1, '#e0b400');
+        c.fillStyle = g; c.beginPath();
+        c.moveTo(-s * .42, 0); c.quadraticCurveTo(-s * .36, -s * .3, 0, -s * .3); c.quadraticCurveTo(s * .36, -s * .3, s * .42, 0);
+        c.quadraticCurveTo(s * .36, s * .3, 0, s * .3); c.quadraticCurveTo(-s * .36, s * .3, -s * .42, 0); c.fill();
+        c.strokeStyle = '#a88400'; c.lineWidth = s * .02; c.stroke();
+        break;
+      }
+      case 'orange': {
+        ball(c, 0, s * .04, s * .34, '#ffc266', '#e05e00');
+        c.fillStyle = '#c94f00';
+        for (let i = 0; i < 9; i++) { const a = i * 2.4, d = s * (.08 + (i % 3) * .07); c.beginPath(); c.arc(Math.cos(a) * d, s * .04 + Math.sin(a) * d, s * .012, 0, 7); c.fill(); }
+        leaf(c, 0, -s * .29, s, -0.5);
+        break;
+      }
+      case 'plum': {
+        const g = c.createRadialGradient(-s * .1, -s * .08, s * .04, 0, s * .04, s * .36);
+        g.addColorStop(0, '#d79cff'); g.addColorStop(1, '#4b0f7a');
+        c.fillStyle = g; c.beginPath(); c.ellipse(0, s * .05, s * .3, s * .34, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#3a0a5e'; c.lineWidth = s * .02; c.beginPath(); c.moveTo(0, -s * .26); c.quadraticCurveTo(s * .05, s * .05, 0, s * .36); c.stroke();
+        c.strokeStyle = '#5a3a1a'; c.lineWidth = s * .04; c.beginPath(); c.moveTo(0, -s * .27); c.lineTo(s * .03, -s * .38); c.stroke();
+        leaf(c, s * .03, -s * .35, s, -0.2);
+        break;
+      }
+      case 'bell': {
+        const g = c.createLinearGradient(-s * .35, 0, s * .35, 0);
+        g.addColorStop(0, '#b07800'); g.addColorStop(.4, '#ffe680'); g.addColorStop(1, '#a06a00');
+        c.fillStyle = g; c.beginPath();
+        c.moveTo(0, -s * .36);
+        c.bezierCurveTo(s * .2, -s * .36, s * .22, -s * .1, s * .24, s * .1);
+        c.quadraticCurveTo(s * .27, s * .22, s * .38, s * .26);
+        c.lineTo(-s * .38, s * .26);
+        c.quadraticCurveTo(-s * .27, s * .22, -s * .24, s * .1);
+        c.bezierCurveTo(-s * .22, -s * .1, -s * .2, -s * .36, 0, -s * .36);
+        c.fill(); c.strokeStyle = '#7a5000'; c.lineWidth = s * .025; c.stroke();
+        ball(c, 0, s * .33, s * .07, '#ffe680', '#8a5c00');
+        c.fillStyle = '#7a5000'; c.beginPath(); c.arc(0, -s * .38, s * .04, 0, 7); c.fill();
+        break;
+      }
+      case 'bar': {
+        rr(c, -s * .42, -s * .2, s * .84, s * .4, s * .07);
+        c.fillStyle = '#111'; c.fill(); c.strokeStyle = '#e9c46a'; c.lineWidth = s * .04; c.stroke();
+        c.fillStyle = '#fff'; c.font = `900 ${s * .27}px Impact, "Arial Black", sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BAR', 0, s * .015);
+        break;
+      }
+      case 'seven': {
+        c.font = `900 ${s * .82}px Impact, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = s * .1; c.strokeStyle = '#3a0008'; c.strokeText('7', 0, s * .04);
+        c.lineWidth = s * .04; c.strokeStyle = '#ffd60a'; c.strokeText('7', 0, s * .04);
+        const g = c.createLinearGradient(0, -s * .35, 0, s * .4); g.addColorStop(0, '#ff5a6e'); g.addColorStop(1, '#b0001a');
+        c.fillStyle = g; c.fillText('7', 0, s * .04);
+        break;
+      }
+      case 'wild': {
+        c.beginPath();
+        for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .19 : s * .44, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r + s * .03); }
+        c.closePath();
+        const g = c.createRadialGradient(0, 0, s * .05, 0, 0, s * .45); g.addColorStop(0, '#fff6b0'); g.addColorStop(1, '#f0a800');
+        c.fillStyle = g; c.fill(); c.strokeStyle = '#a86a00'; c.lineWidth = s * .03; c.stroke();
+        c.font = `900 ${s * .16}px Impact, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = s * .04; c.strokeStyle = '#7a0018'; c.strokeText('WILD', 0, s * .06); c.fillStyle = '#fff'; c.fillText('WILD', 0, s * .06);
+        break;
+      }
+      case 'diamond': {
+        const top = -s * .26, mid = -s * .08, bot = s * .38, w = s * .4, tw = s * .22;
+        const g = c.createLinearGradient(-w, top, w, bot); g.addColorStop(0, '#d8fbff'); g.addColorStop(.5, '#38c6ff'); g.addColorStop(1, '#0a5fa8');
+        c.fillStyle = g; c.beginPath(); c.moveTo(-tw, top); c.lineTo(tw, top); c.lineTo(w, mid); c.lineTo(0, bot); c.lineTo(-w, mid); c.closePath(); c.fill();
+        c.strokeStyle = '#0a4a80'; c.lineWidth = s * .02; c.stroke();
+        c.strokeStyle = '#ffffffaa'; c.lineWidth = s * .015; c.beginPath();
+        c.moveTo(-w, mid); c.lineTo(w, mid); c.moveTo(-tw, top); c.lineTo(-s * .1, mid); c.lineTo(0, bot); c.lineTo(s * .1, mid); c.lineTo(tw, top);
+        c.moveTo(-s * .1, mid); c.lineTo(0, top); c.lineTo(s * .1, mid); c.stroke();
+        break;
+      }
+    }
+    c.restore();
+  }
+  const icon = (s, size) => { const c = document.createElement('canvas'); c.width = c.height = size; drawSymbol(c.getContext('2d'), s, size / 2, size / 2, size * .92); return c; };
+  const ICONS = {}; SYMBOLS.forEach(s => ICONS[s] = icon(s, 96));
+  const img = s => `<img class="sym" alt="${NAMES[s]}" src="${ICONS[s].toDataURL()}">`;
+
+  // the exact payback of one line for given counts (every combination of symbols, weighted by its chance)
+  function exact(counts){
+    const reels = counts.map(c => { const tot = SYMBOLS.reduce((t, s) => t + (c[s] || 0), 0); return SYMBOLS.filter(s => c[s]).map(s => [s, c[s] / tot]); });
+    let rtp = 0, bonus = 0;
+    for (const [a, pa] of reels[0]) for (const [b, pb] of reels[1]) for (const [c, pc] of reels[2]) {
+      const p = pa * pb * pc; rtp += p * lineWin(a, b, c).mult;
+      if (a === 'plum' && b === 'plum' && c === 'plum') bonus += p * PLUM_BONUS;
+    }
+    return { rtp, bonus };
+  }
+  function setupCanvas(cv, minH = 200){
+    if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 600, H = Math.max(minH, Math.round(w * +cv.dataset.h / 700));
+    cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, w, H];
+  }
+  const pct = v => (v * 100).toFixed(2) + '%';
+
+  /* ---------- pay table ---------- */
+  $('payTbl').innerHTML = '<thead><tr><th>Line</th><th class="num">Pays (× coin)</th></tr></thead><tbody>' +
+    SYMBOLS.map(s => `<tr><td>${img(s) + img(s) + img(s)} ${NAMES[s]}</td><td class="num">${PAYS[s]}</td></tr>`).join('') +
+    `<tr><td>${img('cherry') + img('cherry')} two cherries</td><td class="num">${CHERRY2}</td></tr>` +
+    `<tr><td>${img('cherry')} one cherry, first reel</td><td class="num">${CHERRY1}</td></tr>` +
+    `<tr><td>${img('plum') + img('plum') + img('plum')} plum bonus, on top</td><td class="num">+${PLUM_BONUS}</td></tr></tbody>`;
+
+  /* ---------- 1. The odds lab ---------- */
+  let lab = COUNTS.map(c => ({ ...c }));
+  SYMBOLS.filter(s => s !== 'lemon').forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = NAMES[s]; $('labSym').appendChild(o); });
+  $('labSym').value = 'seven';
+  function labSet(r, n){
+    const s = $('labSym').value, c = lab[r], room = c.lemon + c[s];
+    n = Math.max(0, Math.min(n, room));
+    c.lemon = room - n; c[s] = n;
+  }
+  function labSync(){ const s = $('labSym').value; [0, 1, 2].forEach(r => { $('lab' + r).value = lab[r][s]; $('lab' + r).max = lab[r][s] + lab[r].lemon; $('lab' + r + 'v').textContent = lab[r][s] + ' of 32'; }); }
+  function drawLab(){
+    labSync();
+    const s = $('labSym').value, strips = lab.map(buildStrip);
+    const [c, w, h] = setupCanvas($('stripCv'), 110);
+    c.fillStyle = '#0b3d2e'; c.fillRect(0, 0, w, h);
+    const cols = 32, x0 = w < 500 ? 44 : 60, cell = Math.min((w - x0 - 8) / cols, (h - 20) / 3 - 6), gap = (h - 3 * cell) / 4;
+    c.font = '700 12px system-ui,sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    strips.forEach((strip, r) => {
+      const y = gap + r * (cell + gap);
+      c.fillStyle = '#e9c46a'; c.fillText((w < 500 ? 'R' : 'Reel ') + (r + 1), x0 - 6, y + cell / 2);
+      strip.forEach((sym, i) => {
+        const x = x0 + i * cell;
+        c.fillStyle = sym === s ? '#ffd60a' : '#f4f4f4'; c.fillRect(x + .5, y, cell - 1, cell);
+        c.globalAlpha = sym === s ? 1 : .55; c.drawImage(ICONS[sym], x + 1, y + 1, cell - 2, cell - 2); c.globalAlpha = 1;
+      });
+    });
+    const base = exact(COUNTS), now = exact(lab), n = lab.map(x => x[s]), p3 = n[0] * n[1] * n[2] / 32768;
+    const change = now.rtp - base.rtp;
+    $('labRead').innerHTML = `Three ${NAMES[s].toLowerCase()}s on a line: ${n.join(' × ')} / 32,768 = ` +
+      (p3 ? `<b>1 in ${Math.round(1 / p3).toLocaleString('en-US')}</b>` : '<b>impossible</b>') +
+      `. The line wins now pay back <b>${pct(now.rtp)}</b>` +
+      (Math.abs(change) > 1e-9 ? ` (the game's reels: ${pct(base.rtp)}, so ${change > 0 ? 'the player gains' : 'the house gains'} ${(Math.abs(change) * 100).toFixed(2)} points)` : ' (the game\'s own reels)') +
+      `; with the plum bonus, <b>${pct(now.rtp + now.bonus)}</b>.`;
+  }
+  [0, 1, 2].forEach(r => $('lab' + r).addEventListener('input', () => { labSet(r, +$('lab' + r).value); drawLab(); }));
+  $('labSym').addEventListener('change', drawLab);
+  $('labReset').addEventListener('click', () => { lab = COUNTS.map(c => ({ ...c })); drawLab(); });
+
+  /* ---------- 2. Many players ---------- */
+  const STRIPS = COUNTS.map(buildStrip), SPINS = [100, 300, 1000, 2000, 5000, 10000];
+  let seed = 7;
+  function rng(s){ return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function drawRun(){
+    const N = SPINS[+$('runN').value], bonusOn = $('runBonus').checked;
+    $('runNv').textContent = N.toLocaleString('en-US');
+    const players = [];
+    for (let k = 0; k < 20; k++) {
+      const R = rng(seed * 1000 + k), path = [100]; let bal = 100;
+      for (let i = 0; i < N; i++) {
+        if (bal < 1) { path.push(bal); continue; }
+        const st = STRIPS.map(s => s[Math.floor(R() * 32)]);
+        bal += -1 + lineWin(st[0], st[1], st[2]).mult + (bonusOn && st.every(x => x === 'plum') ? PLUM_BONUS : 0);
+        path.push(bal);
+      }
+      players.push(path);
+    }
+    const [c, w, h] = setupCanvas($('runCv')), L = 46, Rm = 10, T = 12, B = 26;
+    c.fillStyle = '#0b3d2e'; c.fillRect(0, 0, w, h);
+    const hi = Math.max(200, ...players.map(p => Math.max(...p))), lo = 0;
+    const x = i => L + i / N * (w - L - Rm), y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
+    c.font = '600 11px system-ui,sans-serif'; c.fillStyle = '#cfe3d8'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    const step = hi > 2000 ? 1000 : hi > 800 ? 200 : 50;
+    for (let v = 0; v <= hi; v += step) { c.strokeStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(L, y(v)); c.lineTo(w - Rm, y(v)); c.stroke(); c.fillText('$' + v, L - 5, y(v)); }
+    c.strokeStyle = '#e9c46a'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(L, y(100)); c.lineTo(w - Rm, y(100)); c.stroke(); c.setLineDash([]);
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText('spin ' + N.toLocaleString('en-US'), w - Rm - 30, h - B + 6); c.fillText('0', L, h - B + 6);
+    players.forEach((p, k) => {
+      const end = p[p.length - 1];
+      c.strokeStyle = end >= 100 ? 'rgba(91,227,138,.85)' : 'rgba(255,122,140,.75)'; c.lineWidth = 1.4; c.beginPath();
+      const every = Math.max(1, Math.floor(N / 400));
+      for (let i = 0; i <= N; i += every) i ? c.lineTo(x(i), y(p[i])) : c.moveTo(x(i), y(p[i]));
+      c.lineTo(x(N), y(end)); c.stroke();
+    });
+    const ends = players.map(p => p[p.length - 1]), ahead = ends.filter(v => v > 100).length, broke = ends.filter(v => v < 1).length;
+    const avg = ends.reduce((a, b) => a + b, 0) / ends.length;
+    $('runRead').innerHTML = `After ${N.toLocaleString('en-US')} spins: <b style="color:#198754">${ahead} of 20 ahead</b>, ${broke} out of money, average balance <b>$${avg.toFixed(0)}</b>. ` +
+      (bonusOn ? 'With the plum bonus the machine pays back 242.5%, so most players end up well ahead.' : 'Without the bonus the machine pays back 96.01%: the longer they play, the more of them fall behind.');
+  }
+  $('runN').addEventListener('input', drawRun); $('runBonus').addEventListener('change', drawRun);
+  $('runAgain').addEventListener('click', () => { seed++; drawRun(); });
+
+  const all = () => { drawLab(); drawRun(); };
+  all(); window.addEventListener('resize', all);
+})();
+</script>
+</body>
+</html>
