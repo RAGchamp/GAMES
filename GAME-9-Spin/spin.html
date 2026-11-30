@@ -803,7 +803,7 @@ function makeSpinSim(){
       click(){ if (!live()) return; noise(now(), .03, { gain: .14, freq: 3200, q: 2 }); },
       clink(level){ if (!live()) return; const t = now(), f = 1700 + level * 1700;
         tone(f, t, .25, { gain: .12 }); tone(f * 2.76, t, .14, { gain: .05 }); tone(f * 1.5, t + .045, .22, { gain: .07 }); },
-      // Farts: two buzzy oscillators through a low filter, with a fast wobble in pitch and a flutter in loudness.
+      // Made-up farts, used only if Fartz.m4a can't be played: two buzzy oscillators through a low filter, with a fast wobble in pitch and a flutter in loudness.
       fart(t, dur, f){
         const o = ac.createOscillator(), o2 = ac.createOscillator(), mix = ac.createGain(), fl = ac.createBiquadFilter(), g = ac.createGain();
         const lfo = ac.createOscillator(), lg = ac.createGain(), am = ac.createOscillator(), ag = ac.createGain();
@@ -1005,6 +1005,52 @@ function makeSpinSim(){
     return true;
   }
 
+  // ---------- plums: the owner's fart recording (Fartz.m4a, next to this page), each plum wiggling in turn ----------
+  // One clip per plum, left to right and top to bottom; the plum bonus repeats it for 10 s, slightly overlapping and
+  // at different speeds, while the three bonus plums take turns. If the file can't be played, the made-up fart is used.
+  const FART = new Audio('Fartz.m4a');
+  FART.preload = 'auto';
+  let fartOk = true, fartLen = 2.2;          // seconds (the recording is 2.2 s)
+  FART.addEventListener('error', () => { fartOk = false; });
+  FART.addEventListener('loadedmetadata', () => { if (isFinite(FART.duration) && FART.duration > .1) fartLen = FART.duration; });
+  let plumRun = null, wiggle = null;          // wiggle: { r, row, t0, dur } of the plum wiggling now
+  function playFart(rate){
+    if (mute || !plumRun) return;
+    if (!fartOk) { SFX.farts(1); return; }
+    const a = FART.cloneNode();
+    a.playbackRate = rate; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+    a.volume = .9;
+    plumRun.audios.push(a);
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+  }
+  function stopPlums(){
+    if (plumRun) { plumRun.timers.forEach(clearTimeout); plumRun.audios.forEach(a => { try { a.pause(); } catch (e) {} }); }
+    plumRun = null; wiggle = null;
+  }
+  function startPlums(r){
+    stopPlums();
+    let cells = [];
+    if (r.bonus) cells = S.LINES[r.plumLine].map((row, reel) => ({ r: reel, row }));
+    else r.grid.forEach((col, reel) => col.forEach((x, row) => { if (x === 'plum') cells.push({ r: reel, row }); }));
+    if (!cells.length) return;
+    const run = plumRun = { timers: [], audios: [], storm: !!r.bonus, plays: 0, cells: cells.length };
+    const t0 = performance.now();
+    let k = 0;
+    const finish = () => { if (plumRun === run) { plumRun = null; wiggle = null; kick(); } };
+    const step = () => {
+      if (plumRun !== run) return;
+      if (r.bonus ? performance.now() - t0 > 10000 - fartLen * 500 : k >= cells.length) { finish(); return; }
+      const c = cells[k % cells.length]; k++;
+      const rate = r.bonus ? .75 + Math.random() * .6 : .92 + Math.random() * .2, len = fartLen / rate;
+      run.plays++;
+      playFart(rate);
+      wiggle = { r: c.r, row: c.row, t0: performance.now() / 1000, dur: len };
+      kick();
+      run.timers.push(setTimeout(step, (r.bonus ? len * .7 : len + .12) * 1000));
+    };
+    run.timers.push(setTimeout(step, 150));
+  }
+
   // ---------- drawing ----------
   let wins = [], winT0 = 0, showLine = -1;
   function lineY(row){ return G.ch * (row + .5); }
@@ -1022,13 +1068,29 @@ function makeSpinSim(){
         const i = base + j, y = ch * (1 + i - re.p);
         if (y < -ch || y > h) continue;
         const sym = strip[((i % L) + L) % L];
-        let sc = 1;
-        if (!blur && wins.length && !re.anim) {
+        let sc = 1, rot = 0, puff = 0;
+        if (!blur && !re.anim) {
           const row = Math.round(i - re.p) + 1;
-          if (cellWins(re.r, row)) sc = 1 + .07 * Math.max(0, Math.sin((now - winT0) * 7));
+          if (wins.length && cellWins(re.r, row)) sc = 1 + .07 * Math.max(0, Math.sin((now - winT0) * 7));
+          if (wiggle && wiggle.r === re.r && wiggle.row === row) {
+            const u = now - wiggle.t0;
+            if (u >= 0 && u < wiggle.dur) {
+              const fade = 1 - .35 * u / wiggle.dur;
+              rot = Math.sin(u * 26) * .3 * fade;
+              sc = 1.12 + .06 * Math.sin(u * 13);
+              puff = Math.min(1, u * 3) * fade;
+            }
+          }
         }
-        if (sc === 1) ctx.drawImage(blur ? SPR[sym].blur : SPR[sym].sharp, x, y);
-        else ctx.drawImage(SPR[sym].sharp, x - rw * (sc - 1) / 2, y - ch * (sc - 1) / 2, rw * sc, ch * sc);
+        if (sc === 1 && !rot) ctx.drawImage(blur ? SPR[sym].blur : SPR[sym].sharp, x, y);
+        else {
+          ctx.save(); ctx.translate(x + rw / 2, y + ch / 2); ctx.rotate(rot); ctx.scale(sc, sc);
+          ctx.drawImage(SPR[sym].sharp, -rw / 2, -ch / 2); ctx.restore();
+          if (puff) {
+            ctx.save(); ctx.globalAlpha = puff; ctx.font = `${Math.round(ch * .28)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('💨', x + rw * .8 + Math.sin(now * 9) * rw * .03, y + ch * .78 - puff * ch * .05); ctx.restore();
+          }
+        }
       }
       const sh = ctx.createLinearGradient(0, 0, 0, h);
       sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(.18, 'rgba(0,0,0,0)'); sh.addColorStop(.82, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)');
@@ -1064,7 +1126,7 @@ function makeSpinSim(){
     let moving = false;
     for (const re of reels) if (stepReel(re, now)) moving = true;
     draw(now);
-    if (moving || wins.length) requestAnimationFrame(frame); else rafOn = false;
+    if (moving || wins.length || wiggle) requestAnimationFrame(frame); else rafOn = false;
   }
   function kick(){ if (!rafOn) { rafOn = true; requestAnimationFrame(frame); } }
 
@@ -1087,6 +1149,7 @@ function makeSpinSim(){
     finishCount();
     if (!S.canBet(st, coin, lines)) { note('Your balance is too small for this bet. Lower the coin or the lines.'); return; }
     SFX.init();
+    stopPlums();
     const r = S.play(st, coin, lines);
     remember(r);
     r.tease = teaseFor(r.stops);
@@ -1117,8 +1180,7 @@ function makeSpinSim(){
     const r = pending; pending = null; busy = false;
     $('spinBtn').textContent = 'SPIN'; $('spinBtn').classList.remove('stop'); $('emblem').classList.remove('fast'); discoMode(r.won ? 'party' : '', r.wins.some(w => w.sym === 'diamond') ? 5000 : r.won >= S.BIG * r.bet ? 3000 : 1600);
     showResult(r);
-    if (r.bonus) SFX.fartStorm(10);
-    else if (r.plums) SFX.farts(r.plums === 1 ? 1 : r.plums === 2 ? 3 : 4);
+    startPlums(r);
     if (r.won) startCount(r);
     else {
       showMoney(st.balance, 0);
@@ -1286,6 +1348,7 @@ function makeSpinSim(){
   }
   $('muteBtn').onclick = () => {
     mute = !mute; SFX.init(); SFX.setMuted(mute); SFX.hum(humOn && !mute);
+    if (mute && plumRun) plumRun.audios.forEach(a => { try { a.pause(); } catch (e) {} });
     if (!mute) SFX.click();
     showSound(); save();
   };
@@ -1478,7 +1541,7 @@ function makeSpinSim(){
   function nextAuto(ms){ clearTimeout(autoTimer); autoTimer = setTimeout(autoStep, ms); }
   function autoStep(){
     if (!auto || busy) return;
-    if (counting || anyModal() || $('gate')) { nextAuto(250); return; }   // wait for the count, or for a card to close
+    if (counting || plumRun || anyModal() || $('gate')) { nextAuto(250); return; }   // also let the plums finish   // wait for the count, or for a card to close
     if (auto.left <= 0) { stopAuto(); return; }
     if (S.isOver(st)) { stopAuto('out of credit'); return; }
     if (!S.canBet(st, coin, lines)) { stopAuto('your balance can\'t cover the bet'); return; }
@@ -1686,6 +1749,7 @@ function makeSpinSim(){
 
   // For the browser tests: read-only peeks at the game.
   window.SPIN_UI = { state: () => JSON.parse(JSON.stringify(st)), busy: () => busy || !!counting, bet: () => ({ coin, lines }), auto: () => auto && { ...auto }, play: () => playSecs,
+                     plums: () => ({ running: !!plumRun, plays: plumRun ? plumRun.plays : 0, wiggle: wiggle && { r: wiggle.r, row: wiggle.row }, fartOk, fartLen }),
                      grid: () => S.windowAt(reels.map(re => re.stop)) };
 })();
 </script>

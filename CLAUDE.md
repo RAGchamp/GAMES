@@ -85,6 +85,12 @@ only `square` one in the game). Three real plums (no wilds) on a played line giv
 a spin, on top of the line win (`r.bonus`, `r.plumLine`, `st.plumBonuses`), with `SFX.fartStorm(10)`. This makes
 the machine pay back 242.5% (`exactSpin(n).rtp`; `lineRtp` is the line wins alone, still 96.01%; the bonus comes 1 in
 273 spins a line); the pay table reads the figures from `exactSpin`. Test: `node cdp.js plums.js`.
+The fart sound is now the owner's own recording, `GAME-9-Spin/Fartz.m4a` (2.2 s; keep it next to `spin.html`, it is
+played with an `Audio` element so it works from file:// too). `startPlums(r)` plays it once per plum, one plum at a
+time (left to right, top to bottom), and the plum whose turn it is wiggles on the canvas (`wiggle`, drawn in `draw`
+with a 💨 puff); the plum bonus repeats it for 10 s at different speeds while the three bonus plums take turns. A new
+spin stops it (`stopPlums`), auto spin waits for it, mute silences it (the plums still wiggle). The made-up
+`SFX.fart` is only a fallback if the file can't be played.
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
 false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,
