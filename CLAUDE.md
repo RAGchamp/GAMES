@@ -42,8 +42,8 @@ win is shown when the reels stop. `fitBet` lowers a bet the balance can't cover.
 dice, chips, coins and a 777 machine; bulbs and wheel speed up during a spin, `.emb.fast`). `window.SPIN_UI` gives
 tests read-only peeks. Browser test: `node cdp.js phase2.js` (SPINS, W, H, DPR, MOBILE, NAME); screenshots go to
 `S9-PAD/shots/`.
-The sign first said SPIN in red on green; since 29 Nov 2026 (the owner's request) it says **Lucky Plums** in shiny
-purple (`gPurpleText` with a white shine band `gShine` and a purple glow `glowP`) on a gold face (`gFace`); the text
+The sign first said SPIN in red on green; since 29 Nov 2026 (the owner's request) it says **Lucky Plums** in solid
+dark purple (`#4a0a78`, no gradient, shine or outline: the owner's later request) on a gold face (`gFace`); the text
 is spread to fit with `textLength` and `lengthAdjust="spacing"` (squeezing the glyphs made the letters run together).
 The game is still called Spin (title, portal).
 **Phase 3 (sound and celebration, 29 Nov 2026) is done.** `SFX` makes every sound with WebAudio (no files; started by
