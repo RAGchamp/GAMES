@@ -13,6 +13,72 @@ Games written with Claude Code, linked from the portal page `index.html`. Each g
 | Game 6: Snooker | `GAME-6-Snooker/` | `info/SNOOKER-GAME-PLAN.html`, `info/HOW-SNOOKER-WORKS.html` |
 | Game 7: Play with a Friend | `GAME-7-With-friend/` | `info/PLAY-WITH-A-FRIEND.html`, `info/HOW-PLAY-WITH-A-FRIEND-WORKS.html` |
 | Game 8: Profit | `GAME-8-Profit/` | `info/PROFIT-GAME-PLAN.html`, `info/HOW-PROFIT-WORKS.html` (and the player's guide `GAME-8-Profit/HOW-TO-PLAY-PROFIT.html`) |
+| Game 9: Spin | `GAME-9-Spin/` | `info/SPIN-PLAN.html` (planned 29 Nov 2026) |
+
+**Game 9: Spin (`GAME-9-Spin/spin.html`, planned 29 Nov 2026).** A casino-style slot machine played with pretend
+money: $100 start, choice of bets, net winnings (balance − $100) always shown at the top, WebAudio sounds. On load a
+pink pop-up asks the player to confirm they are 18 or older; "No" shows "This game is only for players 18 and above"
+and the machine never opens (the casino stays `inert` until "Yes"). Only that age check and a welcome screen are
+built. The plan's decisions (section 11) were agreed 29 Nov 2026: 3 reels × 3 rows with up to 5 lines; coins $0.25,
+$0.50, $1, $2, $5 on 1, 3 or 5 lines; about 96% payback; when the money runs out it's game over and Start again
+resets to $100 (no refills); the age check asks on every visit and remembers nothing; a ⭐ wild (any symbol but 💎,
+doubles the win) and no bonus feature; a casino hum, off by default.
+**Phase 1 (the reel engine, 29 Nov 2026) is done.** `spin.html` has the usual split: a `sim` script
+(`makeSpinSim()`, no DOM) and a `game-ui` script; no library. Money is whole cents. Each reel strip has 32 stops,
+laid out from `COUNTS` by `buildStrip`; the stop is the middle row and `LINES` give the rows for 1, 3 or 5 lines.
+`lineWin` has the rules, `evaluate` pays a spin, `play` keeps the balance (`canBet`, `maxCoin`, `isOver` below
+$0.25). Stops come from `cryptoInt` (crypto.getRandomValues, no bias) and never depend on the bet; tests pass
+`seeded(n)`. `exactLine` / `exactSpin` count the exact payback: 96.01% at any number of lines (every line has the
+same odds). Tests are in `GAME-9-Spin/S9-PAD/tests/` (git-ignored): `node phase1.test.js ../../spin.html`; retune with
+`node tune.js ../../spin.html [target]` and paste its counts into `COUNTS`. The plan's section 4 pay table quotes
+the exact chances; update it if `PAYS` or `COUNTS` change.
+**Phase 2 (the machine, 29 Nov 2026) is done** in `game-ui`: canvas reels (`drawSymbol` draws every symbol in code;
+`makeSprites` keeps a sharp and a blurred copy at the cell size), `startReel` / `travelled` / `stepReel` (kick, speed
+up, cruise, ease to the stop; the second half counts down to the stop so any spin length lands exactly; a second SPIN
+press is STOP, `slam`), line markers (win lines were removed in Phase 3), coin / lines / Max bet, the pay table (`buildPays`, payback read
+from `exactLine`), the game-over card and Start again. `S.play` runs and the game is saved when SPIN is pressed; the
+win is shown when the reels stop. `fitBet` lowers a bet the balance can't cover. The header is an SVG emblem drawn in
+`buildEmblem` (the owner's request: a green sign with chasing bulbs and SPIN in red, among a roulette wheel, cards,
+dice, chips, coins and a 777 machine; bulbs and wheel speed up during a spin, `.emb.fast`). `window.SPIN_UI` gives
+tests read-only peeks. Browser test: `node cdp.js phase2.js` (SPINS, W, H, DPR, MOBILE, NAME); screenshots go to
+`S9-PAD/shots/`.
+**Phase 3 (sound and celebration, 29 Nov 2026) is done.** `SFX` makes every sound with WebAudio (no files; started by
+the Yes tap): `clink`, `lever`, `tick` (one per symbol passing, at most every 35 ms), `thud`, `tease`, `note` (bells
+on a timer while a win counts up, `startCount` / `finishCount`), `coins`, `fanfare`, `siren`, `wah`, and `hum` (the
+casino room, off by default). Mute and hum are saved in `spin.save.v1` (`mute`, `hum`). `FX` is the coin shower on the
+`#fx` canvas; the jackpot also flashes the cabinet (`.cab.jackpot`). `teaseFor` makes the third reel spin 1.6 s
+longer when the first two could make a top win (presentation only; the result is fixed at SPIN). The lever (`#lever`,
+hidden under 660 px) spins when clicked. Owner's changes (29 Nov 2026): reels spin faster and longer (`V` 40,
+2.4 + 0.7 s per reel) and slow down over `DEC` 1.5 s (`easeOut`) before a small bounce; the win lines and boxes were
+removed (winning symbols still pulse). Test: `node cdp.js phase3.js` (it injects a hook that counts sound nodes and
+feeds chosen stops through `crypto.getRandomValues`). Headless Chrome draws only a few frames a second, so tests
+must not depend on frame timing (and run the browser tests one at a time).
+**Phase 4 (extras, 29 Nov 2026) is done.** Auto spin (`openAuto`, `autoStep`, `autoAfter`, `stopAuto`; 10/25/50
+spins, stop on a big win, stop below a balance limit from `LIMITS`; locks the bet; waits for the count-up and for any
+open card, `anyModal`). The sim's state also counts `hits`, `backs`, `bigs` (`S.BIG` = 20 x the bet) and `jackpots`
+(older saves load with zeros). STATS (`showStats`) with the last 10 spins (`recent`, saved). The time check
+(`showReality`) every 15 minutes of visible play (`?reality=N` seconds for tests), with this visit's results (`visit`).
+`spinPress` refuses while any card is open. Test: `node cdp.js phase4.js`.
+**Phase 5 (phones and polish, 29 Nov 2026) is built; the owner's phone test is still to come.** `fit()` (on start, Yes,
+resize, orientation change and full screen changes) makes the machine fit the window down to the AUTO/STATS row
+(`#extras`): the emblem shrinks first (`svg.style.maxWidth`), then the reels (`.reelbox` max width, never below 60% of
+full size, 45% sideways), then the emblem to 70 px; on the shortest phones SPIN stays on screen and AUTO/STATS may need
+a short scroll. `html.sideways` (set by `fit()`: sideways phones under 520 px high, and windows at least 1.5 times as
+wide as tall and under 720 px high) is a two-column grid: reels left, emblem, message and controls right; the lever
+shows only above 1140 px wide there. Mute and hum are round icon buttons in `#extras` (their words in a hidden `.sr`
+span), and `#note` sits below them. Full screen (`#fsBtn`, top right) uses the real API on `document.documentElement`;
+without it (iPhones) it pins `#casino` over the window (`#casino.fake-full`, z-index 30, below the cards at 50 and the
+coin shower at 40; `html.fake-full-on` stops the page scrolling). Test: `W H DPR MOBILE FAKE NAME node cdp.js
+phones5.js` (FAKE=1 removes the full screen API, as on an iPhone).
+**Draggable lever (29 Nov 2026, the owner's request).** The lever can be grabbed and pulled down: pointer events on
+`#lever` set the CSS variable `--pull` (0 up to 1 down, 172 px of knob travel) so the knob follows the mouse or finger,
+with `SFX.ratchet` clicks; letting go at 60% or more spins (`spinPress(false, true)`: the lever is already down, so only
+`SFX.spring`), less springs back with `SFX.clunk`. A plain click or Enter still spins. Test: `node cdp.js lever.js`.
+**Disco lights (29 Nov 2026, the owner's request).** A ring of bulbs round the reels: `buildDisco` places them in the
+`.reelbox` padding (about every 24 px, a multiple of 6, rebuilt by a ResizeObserver and at the end of `fit()`); each
+cycles through six colours (`@keyframes disco`) a sixth of a cycle behind its neighbour, so the colours chase round,
+and the box's outer glow changes colour (`glow`). `discoMode('fast')` while spinning, `'party'` after a win (1.6 s,
+3 s for a big win, 5 s for the jackpot).
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is
 false), so the games' Full screen button used to be hidden there. Now every game with the button (Car Race, Chintu,

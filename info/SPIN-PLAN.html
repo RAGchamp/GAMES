@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spin Game Plan</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!--
+  Spin game plan (Game 9). Same layout and style as the Profit plan (PROFIT-GAME-PLAN.html).
+-->
+<style>
+  :root{
+    --biz-blue:#0d6efd;
+    --biz-blue-dark:#084298;
+    --biz-yellow:#ffc107;
+    --biz-red:#dc3545;
+    --biz-green:#198754;
+    --biz-purple:#6f42c1;
+    --nav-blue:#04264d;
+    --nav-yellow:#ffd60a;
+    --felt:#0b3d2e;
+    --gold:#e9c46a;
+    --gold-dark:#a67c00;
+    --velvet:#5a0f1d;
+  }
+  body{ background:#f7f8fa; margin:0; }
+
+  .topnav{
+    position:sticky; top:0; z-index:1030;
+    background:var(--nav-blue); color:var(--nav-yellow);
+    padding:.9rem 1.5rem; display:flex; justify-content:space-between; align-items:center;
+    box-shadow:0 .15rem .5rem rgba(0,0,0,.25);
+  }
+  .topnav .brand{ display:inline-flex; align-items:center; text-decoration:none; }
+  .topnav .brand-logo{ height:44px; width:auto; display:block; }
+  .topnav .tagline{ font-weight:600; font-size:1.05rem; color:var(--nav-yellow); letter-spacing:.15em; word-spacing:.6em; font-style:italic; }
+  @media (max-width:576px){ .topnav{ flex-direction:column; text-align:center; gap:.4rem; padding:.75rem 1rem; } }
+
+  .step-num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.9rem; height:1.9rem; border-radius:50%;
+    background:var(--biz-yellow); color:#2b2b2b; font-weight:800; font-size:.95rem; margin-right:.55rem; flex:none;
+  }
+  .step-title{ display:flex; align-items:center; font-weight:700; font-size:1.1rem; margin-bottom:.75rem; }
+  .step-card{ border:2px solid #c9d3e3; border-radius:.6rem; }
+
+  .prompt{ background:linear-gradient(120deg,var(--velvet),#9b1b30); color:#fff; border-radius:.6rem; padding:.9rem 1.1rem; font-size:1.02rem; }
+  .about-box{ background:#fde2ec; border:2px solid #f5a3c0; border-radius:.6rem; padding:.9rem 1.1rem; }
+  .about-box h2{ font-size:1.05rem; font-weight:700; color:#8a1f4a; margin-bottom:.4rem; }
+  .about-box p{ font-size:.92rem; color:#3b2a31; }
+
+  .now-box{ display:flex; gap:.75rem; flex-wrap:wrap; }
+  .now-card{ flex:1 1 220px; background:#fff; border:2px solid #dde3ec; border-radius:.6rem; padding:.7rem .9rem; }
+  .now-card.now{ border-color:#c79100; background:#fff8e1; }
+  .now-card .lbl{ font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6c757d; }
+  .now-card .val{ font-size:1.15rem; font-weight:800; line-height:1.25; margin:.15rem 0 .25rem; }
+  .now-card .det{ font-size:.86rem; color:#5a6475; }
+
+  .phase{ border-left:5px solid var(--biz-blue); }
+  .phase.p2{ border-left-color:var(--biz-green); }
+  .phase.p3{ border-left-color:var(--biz-purple); }
+  .phase.p4{ border-left-color:#c79100; }
+  .phase.p5{ border-left-color:var(--biz-red); }
+  .phase.p6{ border-left-color:#0aa2c0; }
+  .phase ul{ margin-bottom:.4rem; }
+  .accept{ background:#eefaf3; border:1px solid #bfe3cf; border-radius:.45rem; padding:.5rem .75rem; font-size:.88rem; }
+  .accept b{ color:var(--biz-green); }
+
+  table.plan th{ background:#eef3fb; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  table.plan td, table.plan th{ font-size:.9rem; vertical-align:top; }
+  table.num td, table.num th{ text-align:right; }
+  table.num td:first-child, table.num th:first-child{ text-align:left; }
+
+  pre.tree{ background:#0f1b2d; color:#d7e3f4; border-radius:.5rem; padding:.9rem 1rem; font-size:.85rem; margin:0; overflow-x:auto; }
+  pre.tree .c{ color:#ffd60a; }
+
+  /* Machine mock */
+  .mock{ background:radial-gradient(ellipse at top,#1a6b4f,var(--felt) 70%); border-radius:.7rem; padding:1rem; color:#fff; font:600 .85rem/1.35 system-ui,sans-serif; }
+  .mock .top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; background:#000a; border:2px solid var(--gold); border-radius:.5rem; padding:.4rem .7rem; }
+  .mock .top b{ color:var(--gold); font-size:1.05rem; }
+  .mock .top .win b{ color:#5be38a; }
+  .mock .cab{ margin:.8rem auto 0; max-width:420px; background:linear-gradient(#7a1426,var(--velvet)); border:4px solid var(--gold); border-radius:1rem; padding:.7rem; box-shadow:0 0 18px #e9c46a88; }
+  .mock .marquee{ text-align:center; font-weight:900; letter-spacing:.3em; color:var(--gold); text-shadow:0 0 8px #ffd60a; margin-bottom:.5rem; }
+  .mock .marquee i{ display:inline-block; width:.5rem; height:.5rem; border-radius:50%; background:#ffd60a; margin:0 .25rem; box-shadow:0 0 6px #ffd60a; vertical-align:middle; }
+  .mock .reels{ display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem; background:#111; border-radius:.5rem; padding:.35rem; position:relative; }
+  .mock .reel{ background:linear-gradient(#ccc,#fff 25%,#fff 75%,#ccc); border-radius:.35rem; display:flex; flex-direction:column; align-items:center; font-size:2rem; line-height:1.25; padding:.2rem 0; }
+  .mock .line{ position:absolute; left:.2rem; right:.2rem; top:50%; height:3px; background:#ff3b5c; box-shadow:0 0 6px #ff3b5c; }
+  .mock .ctrls{ display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin-top:.6rem; }
+  .mock .ctrls span{ border-radius:2rem; padding:.3rem .7rem; background:#000; border:2px solid var(--gold); color:var(--gold); font-size:.78rem; }
+  .mock .ctrls .spin{ background:radial-gradient(#ff4d6d,#a4001d); color:#fff; border-color:#ffd60a; font-weight:900; padding:.4rem 1.4rem; }
+
+  .gate{ max-width:380px; margin:0 auto; background:#ffc8dd; border:3px solid #ff69b4; border-radius:1rem; padding:1rem; text-align:center; color:#5a0f3a; box-shadow:0 .5rem 1.5rem rgba(0,0,0,.25); }
+  .gate .b{ display:inline-block; border-radius:2rem; padding:.3rem 1rem; font-weight:800; margin:.2rem; color:#fff; }
+  .gate .y{ background:#198754; } .gate .n{ background:#6c757d; }
+
+  .tag{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; color:#fff; white-space:nowrap; }
+  .tag-open{ background:var(--biz-red); }
+  .reuse{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; background:#e7f1ff; color:#084298; border:1px solid #9ec5fe; white-space:nowrap; }
+  .new{ border-radius:.3rem; padding:0 .35rem; font-size:.7rem; font-weight:700; background:#fff3d6; color:#7a5600; border:1px solid #f0c75e; white-space:nowrap; }
+
+  footer{ background:var(--nav-blue); }
+  footer a{ color:#fff; }
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP NAV -->
+<div class="topnav">
+  <a class="brand" href="../index.html"><img class="brand-logo" src="../logo.svg" alt="RAG Champ"></a>
+  <div class="tagline">AI Games Portal</div>
+</div>
+
+<main class="container my-4">
+
+  <!-- How AI plays a part (pink box) -->
+  <div class="about-box mb-4">
+    <h2>What is this plan and how does AI play a part?</h2>
+    <p class="mb-0">This page is the build plan for <strong>Game 9: Spin</strong>, a casino-style slot machine in the RAG Champ Games portal. Like the other games, an AI coding agent (Claude Code) will write it as one HTML file with plain JavaScript. There are no frameworks, no build step and no server. The sounds are made in the browser with WebAudio, so there are no sound files. <strong>PLEASE NOTE: Spin is played with pretend money only.</strong> No real money can be paid in, won or taken out, and players don't need any AI to play. The AI is used only to write the code.</p>
+  </div>
+
+  <h1 class="h3 fw-bold mb-1">🎰 Spin: Development Plan</h1>
+  <p class="text-muted mb-3">Plan date: 29 Nov 2026 · Status: <strong>Decisions agreed 29 Nov 2026 (section 11). Built: the age check, Phase 1 (the reel engine), Phase 2 (the machine and betting), Phase 3 (sound and celebration), Phase 4 (extras) and Phase 5 (phones and polish; waiting for the owner's phone test), 29 Nov 2026, in <a href="../GAME-9-Spin/spin.html">spin.html</a>.</strong> · Folder: <code>GAME-9-Spin/</code></p>
+
+  <div class="prompt mb-4">
+    <strong>Goal:</strong> Build <code class="text-warning">GAME-9-Spin/spin.html</code>, a slot machine with the look and feel of a casino: dark green felt, a red velvet and gold cabinet, flashing marquee lights, spinning reels, and all the sounds (the lever pull, the reels clicking, each reel stopping, small wins, big wins, coins falling into the tray). You start with <strong>$100</strong> of pretend money. You choose <strong>how much to bet</strong> on each spin, and the top of the screen always shows your <strong>net winnings</strong> (how far ahead or behind your $100 you are). Before anything else, a <strong>pink pop-up</strong> asks you to confirm that you are <strong>18 or older</strong>. If you say no, the game says <em>"This game is only for players 18 and above"</em> and doesn't open.
+  </div>
+
+  <div class="now-box mb-4">
+    <div class="now-card now"><div class="lbl">Start</div><div class="val">$100 balance</div><div class="det">Pretend money. Net winnings start at $0.00.</div></div>
+    <div class="now-card"><div class="lbl">The machine</div><div class="val">3 reels · 5 lines</div><div class="det">Three reels showing three rows each, with up to five paylines.</div></div>
+    <div class="now-card"><div class="lbl">Betting</div><div class="val">$0.25 to $25 a spin</div><div class="det">Choose a coin ($0.25, $0.50, $1, $2, $5) and the number of lines (1, 3 or 5). Bet = coin × lines.</div></div>
+    <div class="now-card"><div class="lbl">Top of the screen</div><div class="val">Net winnings</div><div class="det">Balance − $100, green when ahead and red when behind, with the balance, bet and last win beside it.</div></div>
+  </div>
+
+  <!-- 1. Age check -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">1</span>The age check (first thing on the page)</div>
+      <div class="row g-3 align-items-center">
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li>When <code>spin.html</code> loads, the machine is hidden behind a dark screen and a <b>pink pop-up</b> asks: <em>"Please confirm that you are 18 years of age or older."</em></li>
+            <li>Two buttons: <b>Yes, I am 18 or older</b> and <b>No, I am under 18</b>. Nothing else on the page can be clicked or reached with the Tab key until one is chosen.</li>
+            <li><b>Yes</b>: the pop-up closes and the casino opens.</li>
+            <li><b>No</b>: the pop-up changes to <em>"Sorry, this game is only for players 18 and above."</em> with a link back to the Games home. The machine never appears.</li>
+            <li>The page asks on every visit; neither answer is remembered (agreed).</li>
+            <li>It is a simple self-declaration, as on most game sites; it doesn't check ID.</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <div class="gate">
+            <div style="font-size:2rem">🎰</div>
+            <div class="fw-bold mb-1">Age check</div>
+            <div class="small mb-2">Please confirm that you are 18 years of age or older.</div>
+            <span class="b y">Yes, I am 18+</span><span class="b n">No</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. How it plays -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">2</span>How it plays</div>
+      <ol class="small mb-0">
+        <li>Choose your <b>coin</b> (the bet per line) and how many <b>lines</b> to play. The bet for the spin is shown in lights. <b>Max bet</b> sets 5 lines at the biggest coin you can afford.</li>
+        <li>Press <b>SPIN</b> (or pull the lever, or press the space bar). The bet is taken from your balance.</li>
+        <li>The three reels spin and stop one after another, left to right, with a thud and a click.</li>
+        <li>Each line you played is checked against the <b>pay table</b>. Winning lines light up, the symbols bounce, and the win is counted up into your balance with a coin sound. A big win gets a fanfare and a shower of coins.</li>
+        <li>The net winnings at the top change straight away. Play on, change your bet, or walk away.</li>
+        <li>If your balance falls below the smallest bet, the game is over: a summary card shows spins played, biggest win and the final net winnings, and <b>Start again</b> resets the balance to $100 and net winnings to $0.00 (agreed).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 3. The look -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">3</span>What the screen looks like</div>
+      <div class="mock mb-3">
+        <div class="top">
+          <span class="win">NET WINNINGS <b>+$12.50</b></span>
+          <span>BALANCE <b>$112.50</b></span>
+          <span>BET <b>$2.50</b></span>
+          <span>LAST WIN <b>$10.00</b></span>
+        </div>
+        <div class="cab">
+          <div class="marquee"><i></i><i></i> SPIN <i></i><i></i></div>
+          <div class="reels">
+            <div class="reel"><span>🍋</span><span>🍒</span><span>🔔</span></div>
+            <div class="reel"><span>⭐</span><span>🍒</span><span>🍇</span></div>
+            <div class="reel"><span>7️⃣</span><span>🍒</span><span>💎</span></div>
+            <div class="line"></div>
+          </div>
+          <div class="ctrls">
+            <span>COIN $0.50 ▾</span><span>LINES 5 ▾</span><span>MAX BET</span><span class="spin">SPIN</span><span>AUTO</span><span>PAYS</span>
+          </div>
+        </div>
+      </div>
+      <ul class="small mb-0">
+        <li><b>Casino feel:</b> green felt background with a soft spotlight, a red velvet cabinet with a gold rim, a marquee of chasing bulbs that speed up during a spin and flash on a win, a chrome lever at the side, and a coin tray below.</li>
+        <li><b>Reels</b> are drawn on a canvas so they spin smoothly (blurred while fast, then easing to a stop with a small bounce). The symbols are drawn in code, not copied art.</li>
+        <li><b>The top bar</b> (sticky, always visible): Net winnings (big, green or red), Balance, Bet and Last win.</li>
+        <li><b>Pay table</b> button opens a card with every symbol and what it pays, and the five lines drawn on a mini machine.</li>
+        <li>On phones the cabinet fills the width, the controls sit in two rows of large buttons, and the top bar folds into two lines. The usual Full screen button (with the iPhone stand-in used by the other games).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4. Pay table -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">4</span>Symbols and the pay table (set in Phase 1)</div>
+      <p class="small">Wins are paid as a multiple of the coin on that line. Three of a kind must line up from left to right on a played line. Each reel strip has 32 stops; the tuner chose how many of each symbol go on each reel so the machine pays back <b>96.01%</b> of what is bet over a long run, counted exactly in Node by trying all 32,768 stop combinations. "Chance" is per played line.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered plan num mb-2">
+          <thead><tr><th>Line</th><th>Pays (× coin)</th><th>Chance</th><th>Line</th><th>Pays (× coin)</th><th>Chance</th></tr></thead>
+          <tbody>
+            <tr><td>💎 💎 💎 Jackpot</td><td>500</td><td>1 in 32,768</td><td>🍇 🍇 🍇 (plum)</td><td>14</td><td>1 in 273</td></tr>
+            <tr><td>⭐ ⭐ ⭐</td><td>200</td><td>1 in 32,768</td><td>🍊 🍊 🍊</td><td>10</td><td>1 in 437</td></tr>
+            <tr><td>7️⃣ 7️⃣ 7️⃣</td><td>100</td><td>1 in 8,192</td><td>🍋 🍋 🍋</td><td>8</td><td>1 in 137</td></tr>
+            <tr><td>BAR BAR BAR</td><td>40</td><td>1 in 1,365</td><td>🍒 🍒 🍒</td><td>6</td><td>1 in 152</td></tr>
+            <tr><td>🔔 🔔 🔔</td><td>20</td><td>1 in 683</td><td>🍒 🍒 (first two)</td><td>2</td><td>1 in 36</td></tr>
+            <tr><td colspan="3"></td><td>🍒 (first reel)</td><td>1</td><td>1 in 7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small"><b>⭐ Wild</b> (agreed): stands in for any symbol except 💎, and a line made with a wild pays double (for example 7️⃣ ⭐ 7️⃣ pays 200, 1 in 2,521). Two wilds and a symbol count as three of that symbol, doubled. A wild alone on the first reel is not a cherry. The emoji are placeholders for the plan; the game draws its own symbols.</p>
+      <p class="small mb-0"><b>How often you win</b> (exact): on 1 line, a spin pays something 22% of the time. On 5 lines a spin pays something 64% of the time, but often that is a single cherry giving one coin back; it pays back at least the whole bet 19% of the time. The payback is 96.01% whichever number of lines you play, because every line has the same odds.</p>
+    </div>
+  </div>
+
+  <!-- 5. Sounds -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">5</span>Sound effects (all made with WebAudio)</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered plan mb-2">
+          <thead><tr><th>When</th><th>Sound</th></tr></thead>
+          <tbody>
+            <tr><td>Coin or lines changed</td><td>A short coin clink, higher for bigger bets</td></tr>
+            <tr><td>Spin pressed / lever pulled</td><td>A ratchet "clack" and a spring</td></tr>
+            <tr><td>Reels spinning</td><td>A fast mechanical tick that slows as each reel stops</td></tr>
+            <tr><td>Each reel stops</td><td>A thud; a rising "tease" tone when the first two reels could make a big win</td></tr>
+            <tr><td>Small win</td><td>Bright bell chimes while the win counts up</td></tr>
+            <tr><td>Big win (20× bet or more)</td><td>A fanfare and coins pouring into the tray</td></tr>
+            <tr><td>Jackpot</td><td>Siren lights, a long fanfare and a coin shower</td></tr>
+            <tr><td>No win / out of credit</td><td>Nothing for a plain loss; a soft "wah-wah" when out of credit</td></tr>
+            <tr><td>Background</td><td>A quiet casino hum (chatter and distant machines), off by default</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small mb-0">A 🔊 / 🔇 button mutes everything, saved for next time. Sound starts only after the first tap (browsers require that), which the age check gives us for free.</p>
+    </div>
+  </div>
+
+  <!-- 6. Money and fair play -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">6</span>Money, fairness and safe play</div>
+      <ul class="small mb-0">
+        <li><b>Money is whole cents</b>, so $0.25 bets never drift (as in Profit).</li>
+        <li><b>Net winnings</b> = balance − $100 (no refills; when the money runs out the game is over). Also kept: spins played, total bet, total won, biggest win and best net winnings, saved in the browser under <code>spin.save.v1</code>.</li>
+        <li><b>Fair reels:</b> each reel stops at a random place on its strip using the browser's secure random numbers (<code>crypto.getRandomValues</code>). A spin never depends on the bet or on how the player is doing: no "near-miss" tricks and no hidden tightening.</li>
+        <li><b>The payback is shown</b> on the pay table ("This machine pays back about 96% over time"), so players learn the house always has the edge.</li>
+        <li><b>Pretend money only:</b> no buying credits, no real prizes, and a line on the title and pay table saying so.</li>
+        <li><b>Reality check:</b> every 15 minutes of play a small note shows the time played and the net result, with Keep playing / Stop.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 7. Reuse -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">7</span>What is reused, and what is new</div>
+      <ul class="small mb-0">
+        <li><span class="reuse">reused</span> The <code>sim</code> / <code>game-ui</code> split of the other games, so the reels and payouts can be tested in Node.</li>
+        <li><span class="reuse">reused</span> The WebAudio sound style and mute link from Profit, and the Full screen button with the iPhone stand-in (<code>fake-full</code>).</li>
+        <li><span class="reuse">reused</span> The portal card and the "How it works" explainer page.</li>
+        <li><span class="new">new</span> The age check, the reel strips and paylines, the spinning canvas reels, the casino cabinet and lights, the coin shower.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 8. Technical -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">8</span>Deliverables and technical design</div>
+<pre class="tree">GAMES/
+├── GAME-9-Spin/
+│   ├── spin.html          <span class="c">← the game (one file, no library)</span>
+│   └── S9-PAD/tests/      <span class="c">← Node and headless-Chrome tests (git-ignored)</span>
+├── info/
+│   ├── SPIN-PLAN.html     <span class="c">← this plan</span>
+│   └── HOW-SPIN-WORKS.html <span class="c">← explainer (Phase 6)</span>
+└── index.html             <span class="c">← portal card (Phase 6)</span></pre>
+      <ul class="small mt-3 mb-0">
+        <li><b><code>sim</code> script</b> (no DOM): <code>SYMBOLS</code>, <code>COUNTS</code> and <code>STRIPS</code> (one per reel), <code>LINES</code>, <code>PAYS</code>, <code>lineWin</code>, <code>spinStops</code> (stop positions), <code>evaluate(stops, coin, lines)</code> (wins per line), <code>play</code> (the balance), and <code>exactLine()</code> / <code>exactSpin()</code>, which count every possible combination to give the true payback.</li>
+        <li><b><code>game-ui</code> script:</b> the age check, top bar, cabinet, reel animation, controls, pay table, sounds, saving, phone layout.</li>
+        <li>Works from <code>file:///</code> and on GitHub Pages.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 9. Phases -->
+  <h2 class="h5 fw-bold mt-4 mb-3">9. Build phases</h2>
+
+  <div class="card shadow-sm step-card phase mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">0</span>The age check <span class="ms-2 badge bg-success">built 29 Nov 2026</span></div>
+      <ul class="small">
+        <li>The pink pop-up on load, Yes opens the casino, No shows "This game is only for players 18 and above". A casino-style welcome screen behind it shows the $100 start and $0.00 net winnings.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">1</span>The reel engine <span class="ms-2 badge bg-success">built 29 Nov 2026</span></div>
+      <ul class="small"><li>The <code>sim</code> script: symbols, reel strips, paylines, pay table, wilds, <code>evaluate</code>, <code>play</code> (bets, balance, game over) and the exact payback count. Tune the strips to about 96% payback.</li>
+        <li><b>Result:</b> exact payback 96.01%; a line wins 1 time in 4.5. A million seeded spins at 5 lines gave 95.59% (within the expected spread of ±1.2%) and 151 jackpots. 2,000 games with random bets balanced to the cent. Stops come from <code>crypto.getRandomValues</code> with no bias, and never depend on the bet.</li></ul>
+      <div class="accept"><b>Done when:</b> Node tests show the exact payback is within 95.5–96.5%, a million simulated spins agree with it, and every pay-table line can actually happen. <b>Passed</b> (<code>node phase1.test.js ../../spin.html</code> in <code>S9-PAD/tests/</code>).</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p2 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">2</span>The machine and betting <span class="ms-2 badge bg-success">built 29 Nov 2026</span></div>
+      <ul class="small"><li>The cabinet, canvas reels that spin and stop one by one, coin and lines controls, Max bet, the top bar with net winnings, win lines lit, the pay table, out of credit, saving.</li>
+        <li><b>Result:</b> the reels are drawn on a canvas with every symbol drawn in code (sharp, and blurred while spinning); they kick back, spin, and stop left to right with a small bounce, and pressing SPIN again (STOP) drops them straight into place. Numbered markers at both sides show which lines are played; the winning symbols pulse, and several winning lines take turns on the message strip. (Coloured lines and boxes were drawn over wins at first; the owner had them removed in Phase 3.) The result is fixed and saved the moment SPIN is pressed (<code>spin.save.v1</code>). A bet the balance can't cover is lowered (coin first, then lines) and the choices you can't afford are greyed out. Out of credit shows the game-over card (spins, total bet and won, biggest win, best and final net winnings) with <b>Start again with $100</b>.</li>
+        <li><b>The header</b> (the owner's request, 29 Nov 2026): instead of a row of bulbs and plain gold letters, a casino emblem drawn in SVG: a gold-framed green sign with chasing bulbs and <b>SPIN</b> in red, among a turning roulette wheel, playing cards, dice, chip stacks, gold coins, stars and a little 777 machine. The bulbs chase faster and the wheel turns faster while the reels spin.</li></ul>
+      <div class="accept"><b>Done when:</b> a headless-Chrome test plays 500 spins through the buttons and the balance always equals $100 − bets + wins to the cent. <b>Passed</b> (<code>node cdp.js phase2.js</code>: 492 spins with random bet changes and 8 restarts, every balance, net winnings, bet and last win on screen correct; also the age check, reload, pay table, bet lowering and game over; 17 of 17 checks, no console errors, also at phone size 390 × 844).</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p3 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">3</span>Sound and celebration <span class="ms-2 badge bg-success">built 29 Nov 2026</span></div>
+      <ul class="small"><li>Every sound in section 5, chasing marquee lights, the lever, the count-up, big-win and jackpot shows with a coin shower, mute.</li>
+        <li><b>Result:</b> every sound is made with WebAudio (<code>SFX</code>): clinks when the bet changes (higher for bigger bets), the lever's ratchet and spring, a tick as each symbol passes, a thud as each reel stops, bells while a win counts up into the balance, a fanfare and falling coins for a big win (20 × the bet or more), and a siren, a long fanfare, flashing cabinet lights and a shower of gold coins for the jackpot. Out of credit plays a "wah-wah". When the first two reels could make a top win (diamonds, sevens, bars or wilds) on a played line, the third reel spins 1.6 s longer with a rising tone and "COME ON…"; this only changes how the spin looks and sounds, as the result is fixed when SPIN is pressed. A chrome lever with a red knob sits on the cabinet's right (wide screens) and spins when pulled; it also moves on every SPIN. Pressing SPIN while a win counts up finishes the count and spins. <b>Sound on / off</b> and <b>Casino hum</b> (a low room rumble, murmuring voices and distant machines; off by default) are switches under the machine, saved in this browser.</li>
+        <li><b>The owner's changes</b> (29 Nov 2026): the reels spin faster (about 40 symbols a second) and longer (2.4, 3.1 and 3.8 s for the three reels), then slow down gradually over the last 1.5 s before a small bounce; the coloured win lines and boxes were removed.</li></ul>
+      <div class="accept"><b>Checked</b> (<code>node cdp.js phase3.js</code>, 27 of 27): sounds start with the Yes tap; clinks, lever, ticks and thuds play; a win counts up with bells; SPIN during the count finishes it; the tease makes the third reel spin longer; the jackpot (forced in the test) flashes the cabinet, rains coins and pays $125.00 on a $0.25 coin; three sevens is a BIG WIN; the lever spins; mute silences a whole winning spin and is remembered; the hum starts and stops. The Phase 2 test still passes.</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p4 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">4</span>Extras <span class="ms-2 badge bg-success">built 29 Nov 2026</span></div>
+      <ul class="small"><li>Auto spin (10 / 25 / 50, stopping on a big win or when the balance drops below a limit you set), a stats card (spins, biggest win, payback so far), the reality check. No bonus feature in version 1 (agreed).</li>
+        <li><b>Result:</b> <b>AUTO</b> opens a card: 10, 25 or 50 spins at the current bet, "Stop on a big win" (on by default) and "Stop if my balance falls below" (amounts under your balance, half of it by default, or no limit). While it runs the button shows <b>STOP AUTO (spins left)</b>, the bet controls are locked, wins still count up, and it pauses while any card is open. It also stops when you run out of credit or can't cover the bet, and the note under the machine says why it stopped. <b>STATS</b> shows spins, total bet and won, net winnings, your payback so far beside the machine's 96.0%, how many spins paid something and how many paid the bet or more, big wins, jackpots, biggest win, best net winnings, time played this visit, and the last 10 spins with what won. Every 15 minutes of play a <b>Time check</b> card shows the time played, this visit's spins, bets, wins and result, and the overall net winnings, with <b>Keep playing</b> or <b>Stop and leave</b>; the machine waits while it is open.</li></ul>
+      <div class="accept"><b>Checked</b> (<code>node cdp.js phase4.js</code>, 21 of 21): auto spin makes exactly 10 spins and locks the bet; it stops after a big win and when the balance falls below $25; STOP AUTO stops after the spin in play; the stats match the game (payback, big wins, last spins); the time check (set to 4 s with <code>?reality=4</code>) appears, holds the machine, closes with Keep playing and comes back. The Phase 1 to 3 tests still pass.</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p5 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">5</span>Phones and polish <span class="ms-2 badge bg-success">built 29 Nov 2026</span></div>
+      <ul class="small"><li>Layouts for phones upright and sideways, Full screen (and the iPhone stand-in), large tap targets, checks in the Phone Simulator and on the owner's phone.</li>
+        <li><b>Result:</b> the whole machine, from the emblem down to AUTO and STATS, now fits the screen without scrolling. On short screens the emblem gets smaller first, then the reels (never below 60% of their full size). On the shortest phones (an iPhone SE with its browser bars) SPIN stays on screen and AUTO / STATS are a short scroll away. Phones held sideways, and wide but short windows, use a <b>sideways layout</b>: the reels on the left, the emblem, message and controls on the right. The sound switches became two round buttons (🔊 / 🔇 and 🎶) beside AUTO and STATS, and messages sit below them so a long one never pushes the controls off screen. On narrow phones the coin, lines and bet fit on one row, and the age check turns compact (Yes and No side by side) on short screens. A <b>Full screen</b> button sits at the top right (just ⛶ on phones); on iPhones, which have no full screen for pages, it pins the casino over the window instead (<code>fake-full</code>), as in the other games. The lever shows wherever there is room beside the machine.</li>
+        <li>Testing also found and fixed a bug: if the time check was left open for longer than its interval, it came straight back after Keep playing. The next check now counts from when you press Keep playing.</li></ul>
+      <div class="accept"><b>Checked</b> (<code>node cdp.js phones5.js</code> at 1920 × 950, 1280 × 800, 1366 × 650, 768 × 1024, iPhone 15 Pro Max, iPhone 15, iPhone SE, a 360-wide Android, and sideways iPhone 15 and Android, with browser bars taken off the phone heights): the controls are on screen, nothing scrolls sideways, buttons are at least 30 px and don't overlap, the top bar doesn't overlap, the reels stay a good size, the pay table fits, cards show above the iPhone stand-in, and Full screen enters and leaves it. The Phase 2 to 4 tests still pass. <b>Still to do:</b> the owner's test on a real phone (Spin is listed in the Phone Simulator automatically).</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm step-card phase p6 mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">6</span>Portal card and "How it works"</div>
+      <ul class="small"><li>The Game 9 card in <code>index.html</code> and <code>info/HOW-SPIN-WORKS.html</code>: how reel strips set the odds, why the house always wins in the long run (with a live payback demo), and how the sounds are made.</li></ul>
+    </div>
+  </div>
+
+  <!-- 10. Tests -->
+  <div class="card shadow-sm step-card mb-3 mt-4">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">10</span>Test checklist</div>
+      <div class="row">
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li>The age check appears first; nothing behind it can be clicked or tabbed to.</li>
+            <li>No shows the under-18 message and the machine never appears.</li>
+            <li>Opens from <code>file:///</code> in Chrome, Edge and Firefox with no console errors.</li>
+            <li>Exact payback matches the simulated payback.</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <ul class="small mb-0">
+            <li>A bet bigger than the balance can't be placed.</li>
+            <li>Balance and net winnings balance to the cent after every spin, and after a reload.</li>
+            <li>Works in a private window (saving blocked).</li>
+            <li>Phone sizes: nothing overlaps, no sideways scrolling, buttons big enough to tap.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Decisions -->
+  <div class="card shadow-sm step-card mb-3">
+    <div class="card-body">
+      <div class="step-title"><span class="step-num">11</span>Decisions (agreed 29 Nov 2026)</div>
+      <ol class="small mb-0">
+        <li><b>Reels.</b> 3 reels × 3 rows with up to 5 paylines (classic casino feel).</li>
+        <li><b>Bets.</b> Coins $0.25, $0.50, $1, $2, $5 on 1, 3 or 5 lines, so $0.25 to $25 a spin.</li>
+        <li><b>Payback.</b> About 96% over a long run, counted exactly in Phase 1 and shown on the pay table.</li>
+        <li><b>Out of credit.</b> Game over: a summary card, then <b>Start again</b> resets the balance to $100 and net winnings to $0.00. No refills.</li>
+        <li><b>Age check.</b> Asked on every visit; neither a Yes nor a No is remembered.</li>
+        <li><b>Bonus feature.</b> None in version 1.</li>
+        <li><b>Wild symbol.</b> Yes: the ⭐ wild stands in for any symbol except 💎 and doubles the line's win.</li>
+        <li><b>Background casino hum.</b> Included, off by default, with its own switch.</li>
+      </ol>
+      <p class="small mt-2 mb-0"><b>Genre, not a copy.</b> Spin is an original slot machine. It uses the familiar fruit-machine symbols and ideas (reels, paylines, a pay table), but its cabinet, art and sounds are its own, and it is not modelled on any real machine or casino brand.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="text-white py-4 mt-5">
+  <div class="container text-center small">AI Games Portal · Spin plan · <a href="PROFIT-GAME-PLAN.html">💰 Profit plan</a> · <a href="GOLF-PLAN.html">⛳ Golf plan</a> · <a href="../index.html">🏠 Games Home</a></div>
+</footer>
+
+</body>
+</html>
