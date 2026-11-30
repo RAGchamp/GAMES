@@ -38,10 +38,14 @@ up, cruise, ease to the stop; the second half counts down to the stop so any spi
 press is STOP, `slam`), line markers (win lines were removed in Phase 3), coin / lines / Max bet, the pay table (`buildPays`, payback read
 from `exactLine`), the game-over card and Start again. `S.play` runs and the game is saved when SPIN is pressed; the
 win is shown when the reels stop. `fitBet` lowers a bet the balance can't cover. The header is an SVG emblem drawn in
-`buildEmblem` (the owner's request: a green sign with chasing bulbs and SPIN in red, among a roulette wheel, cards,
+`buildEmblem` (the owner's request: a sign with chasing bulbs, among a roulette wheel, cards,
 dice, chips, coins and a 777 machine; bulbs and wheel speed up during a spin, `.emb.fast`). `window.SPIN_UI` gives
 tests read-only peeks. Browser test: `node cdp.js phase2.js` (SPINS, W, H, DPR, MOBILE, NAME); screenshots go to
 `S9-PAD/shots/`.
+The sign first said SPIN in red on green; since 29 Nov 2026 (the owner's request) it says **Lucky Plums** in shiny
+purple (`gPurpleText` with a white shine band `gShine` and a purple glow `glowP`) on a gold face (`gFace`); the text
+is spread to fit with `textLength` and `lengthAdjust="spacing"` (squeezing the glyphs made the letters run together).
+The game is still called Spin (title, portal).
 **Phase 3 (sound and celebration, 29 Nov 2026) is done.** `SFX` makes every sound with WebAudio (no files; started by
 the Yes tap): `clink`, `lever`, `tick` (one per symbol passing, at most every 35 ms), `thud`, `tease`, `note` (bells
 on a timer while a win counts up, `startCount` / `finishCount`), `coins`, `fanfare`, `siren`, `wah`, and `hum` (the
