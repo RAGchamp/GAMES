@@ -104,7 +104,7 @@ slower than real time, which is why the game uses fixed timers rather than the v
 (the folder, file and plan keep the name Spin), and `info/HOW-SPIN-WORKS.html` ("How Lucky Plums works"). Its demos copy
 `COUNTS`, `PAYS`, `CHERRY2`, `CHERRY1`, `WILD_MULT`, `PLUM_BONUS`, `buildStrip` and `lineWin` from the `sim` script and
 `drawSymbol` (with `rr`, `leaf`, `ball`) from `game-ui`; change them there too if those change, along with the quoted
-figures (96.01%, 242.5%, 1 in 273). Test: `node cdp.js phase6.js`. All six phases are built; the owner's phone test
+figures (96.01%, 242.5%, 1 in 273) and the table of the 7 fart speeds (`FART_VERSIONS`). Test: `node cdp.js phase6.js`. All six phases are built; the owner's phone test
 of Phase 5 is still to come.
 
 **Full screen on iPhones (29 Nov 2026).** Safari on an iPhone has no full screen for pages (`fullscreenEnabled` is

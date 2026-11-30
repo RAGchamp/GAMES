@@ -11,7 +11,8 @@
   round), how a spin is chosen and animated, the look and sounds, and what Claude Code built, with a dated timeline.
   The demos copy from GAME-9-Spin/spin.html: COUNTS, PAYS, CHERRY2, CHERRY1, WILD_MULT, PLUM_BONUS, buildStrip and lineWin
   from the "sim" script, and drawSymbol (with rr, leaf, ball) from the "game-ui" script. If those change, change them
-  here too, along with the quoted figures (96.01%, 242.5%, 1 in 273).
+  here too, along with the quoted figures (96.01%, 242.5%, 1 in 273). Section 3 also lists the 7 fart speeds
+  (FART_VERSIONS in game-ui); change the table if those change.
 -->
 <style>
   :root{
@@ -154,10 +155,25 @@
         <div class="col-lg-6">
           <p class="small">At the owner's request, "just to make it funny":</p>
           <ul class="small">
-            <li><b>Every purple plum</b> the reels show (anywhere among the 9 symbols) plays 1 second of the owner's own fart recording while that plum wiggles, with a little 💨 puff. With several plums they take turns, left to right.</li>
+            <li><b>Every purple plum</b> the reels show (anywhere among the 9 symbols) plays 1 second of the owner's own fart recording while that plum wiggles, with a little 💨 puff. With several plums they take turns, left to right. Each fart is one of <b>7 versions</b> at different pitches, picked at random (see below).</li>
             <li><b>Three real plums in a row on a line you play</b> (a wild star doesn't count) win the <b>plum bonus</b>: 400 times your coin, once a spin, on top of the normal line win ($100 at a $0.25 coin, up to $2,000 at $5).</li>
             <li>For the bonus, the plum character in the owner's 3-second video <b>pops out</b> of the middle plum, grows over the machine, plays, and goes back in. Then the three bonus plums wiggle in turn.</li>
           </ul>
+          <span class="ctrl-label">The 7 fart versions (added 30 Nov 2026)</span>
+          <p class="small mb-1">All seven come from the one recording. The game plays it slower for a deeper fart or faster for a squeakier one, with the browser's pitch correction turned off (<code>preservesPitch = false</code>), so no extra sound files are needed. Each fart picks a version at random, never the same one twice in a row, so two plums in a row always sound different.</p>
+          <table class="table table-sm table-bordered ref bg-white mb-2">
+            <thead><tr><th>Version</th><th class="num">Speed</th><th>Sounds</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">0.62 ×</td><td>very deep</td></tr>
+              <tr><td>2</td><td class="num">0.74 ×</td><td>deep</td></tr>
+              <tr><td>3</td><td class="num">0.86 ×</td><td>a bit low</td></tr>
+              <tr><td>4</td><td class="num">1 ×</td><td>the original recording</td></tr>
+              <tr><td>5</td><td class="num">1.16 ×</td><td>a bit high</td></tr>
+              <tr><td>6</td><td class="num">1.34 ×</td><td>high</td></tr>
+              <tr><td>7</td><td class="num">1.55 ×</td><td>squeaky</td></tr>
+            </tbody>
+          </table>
+          <p class="small mb-2">Every fart lasts 1 second, so a deep version gets through less of the recording and a squeaky one more.</p>
           <p class="small mb-0">The owner first asked for a flat $500 bonus. That would have been worth more than seven times the bet on small bets, so it was agreed to scale it with the coin instead.</p>
         </div>
         <div class="col-lg-6">
@@ -215,7 +231,7 @@ reels.forEach((re, i) =>
         <li><b>The symbols</b> (diamond, wild star, seven, bar, bell, plum, orange, lemon, cherry) are drawn in code on a canvas: once sharp and once blurred for spinning. The table in section 1 uses the same drawings.</li>
         <li><b>Disco lights</b> ring the reels: each bulb cycles through six colours a step behind its neighbour, so the colours chase round, faster while spinning and wild after a win.</li>
         <li><b>The lever</b> on the side can be grabbed and pulled down with the mouse or a finger; let go most of the way down and it spins.</li>
-        <li><b>The sounds</b> are made with the browser's WebAudio as the game runs: clinks when the bet changes, the lever's ratchet and spring, a tick for each symbol passing, a thud for each reel, bells while a win counts up, a fanfare and falling coins for a big win, a siren for the jackpot, a "wah-wah" when the money runs out, and a quiet casino hum you can turn on. The farts and the plum bonus video are the owner's own files.</li>
+        <li><b>The sounds</b> are made with the browser's WebAudio as the game runs: clinks when the bet changes, the lever's ratchet and spring, a tick for each symbol passing, a thud for each reel, bells while a win counts up, a fanfare and falling coins for a big win, a siren for the jackpot, a "wah-wah" when the money runs out, and a quiet casino hum you can turn on. The farts (one recording, played at 7 different pitches) and the plum bonus video are the owner's own files.</li>
         <li><b>On phones</b> the whole machine fits the screen. Held sideways, the reels go on the left and the controls on the right. The Full screen button pins the game over the window on iPhones, which have no full screen for web pages.</li>
         <li><b>Safe play:</b> the 18+ check on every visit, pretend money only, the payback shown on the pay table, and a time check every 15 minutes with this visit's results.</li>
       </ul>
@@ -233,7 +249,7 @@ reels.forEach((re, i) =>
         <div class="box"><b>game-ui: the machine</b>The age check, the emblem, the canvas reels, the controls, sounds, the count-up and shows, auto spin, stats, the time check, the plums, the lever, the disco lights, phones and saving.</div>
       </div>
 
-      <span class="ctrl-label">Timeline (all on 29 Nov 2026)</span>
+      <span class="ctrl-label">Timeline (29 and 30 Nov 2026)</span>
       <p class="small mb-2"><span class="tag chg">decided</span> and <span class="tag chg">changed</span> mark choices the owner made.</p>
       <div class="table-responsive">
       <table class="table table-sm table-bordered ref timeline mb-3 bg-white">
@@ -247,6 +263,7 @@ reels.forEach((re, i) =>
           <tr><td>Phase 5</td><td><b>Phones:</b> fitting every screen, the sideways layout, full screen with the iPhone stand-in. Testing found and fixed a time-check bug.</td></tr>
           <tr><td>Extras</td><td><span class="tag chg">changed</span> At the owner's requests: a <b>lever you can pull down</b>; <b>disco lights</b> round the reels; <b>plums</b> that make fart sounds and the <b>plum bonus</b> (400 × the coin); the owner's own <b>fart recording</b> with each plum wiggling in turn, cut to 1 second; the owner's <b>plum bonus video</b> popping out of the plum; and the sign changed to <b>"Lucky Plums"</b> in dark purple on gold.</td></tr>
           <tr><td>Phase 6</td><td>This page and the portal card. <span class="tag chg">changed</span> The game is called <b>Lucky Plums</b> on the Games home page.</td></tr>
+          <tr><td>30 Nov</td><td><span class="tag chg">changed</span> At the owner's request, <b>7 fart versions</b> at different pitches, picked at random; the sign's letters made thicker.</td></tr>
         </tbody>
       </table>
       </div>
