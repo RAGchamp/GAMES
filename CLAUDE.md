@@ -90,7 +90,8 @@ the machine pay back 242.5% (`exactSpin(n).rtp`; `lineRtp` is the line wins alon
 The fart sound is the owner's own recording, `GAME-9-Spin/Fartz.m4a`, and the plum bonus plays the owner's video
 `GAME-9-Spin/plum-bonus-3s.mp4` (3 s, 1280 x 720, with its own sound); keep both next to `spin.html` (they are played
 with `Audio` / `<video>` elements, so they work from file:// too). `startPlums(r)`: each plum on the reels gets 1 s of
-the recording (`FART_SECS`, cut with a quick fade) while it wiggles (`wiggle`, drawn in `draw` with a 💨 puff), one
+the recording (`FART_SECS`, cut with a quick fade) at one of 7 pitches (`FART_VERSIONS`: playback rates .62 to 1.55 with pitch
+correction off, picked at random by `pickVersion`, never the same twice in a row; the owner's request, 30 Nov 2026) while it wiggles (`wiggle`, drawn in `draw` with a 💨 puff), one
 plum at a time, left to right and top to bottom. On a plum bonus, `popOut` first makes the character pop out of the
 middle bonus plum (`#plumPop`, z-index 45, grown from the cell's rect with the Web Animations API; that plum is hidden
 while it is out, `popCell`), play the video for 3 s and go back, on fixed timers (0.45 s + 3 s + 0.45 s), then the

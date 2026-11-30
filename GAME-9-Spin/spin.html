@@ -1013,12 +1013,21 @@ function makeSpinSim(){
   let fartOk = true;
   FART.addEventListener('error', () => { fartOk = false; });
   const FART_SECS = 1;                        // each plum's share of the recording
+  // Seven versions of the recording at different pitches (the owner's request, 30 Nov 2026): played faster or slower
+  // without keeping the pitch, so it sounds deeper or squeakier. Each fart picks one at random (never the same twice
+  // in a row).
+  const FART_VERSIONS = [.62, .74, .86, 1, 1.16, 1.34, 1.55];
+  let lastVersion = -1;
+  function pickVersion(){
+    let i; do i = Math.floor(Math.random() * FART_VERSIONS.length); while (i === lastVersion);
+    lastVersion = i; return FART_VERSIONS[i];
+  }
   let plumRun = null, wiggle = null, popCell = null;   // wiggle: { r, row, t0, dur }; popCell: the plum hidden while the character is out
   function playFart(run){
     if (mute) return;
     if (!fartOk) { SFX.farts(1); return; }
     const a = FART.cloneNode();
-    a.playbackRate = .92 + Math.random() * .2; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+    a.playbackRate = pickVersion(); a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
     a.volume = .9;
     run.audios.push(a);
     const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
